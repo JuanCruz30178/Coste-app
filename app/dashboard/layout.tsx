@@ -1,0 +1,34 @@
+import Link from "next/link";
+import { requireSession } from "@/lib/auth";
+import { logoutAction } from "@/app/actions/auth";
+
+export default async function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
+  const session = await requireSession();
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <header className="border-b border-line bg-surface">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+          <Link href="/dashboard" className="font-display text-xl text-ink">
+            Costea
+          </Link>
+          <nav className="flex items-center gap-5 text-sm">
+            <Link href="/dashboard" className="text-ink-2 hover:text-ink">
+              Mis listas
+            </Link>
+            <Link href="/dashboard/upload" className="text-ink-2 hover:text-ink">
+              Subir lista
+            </Link>
+            <span className="hidden text-ink-3 sm:inline">{session.name || session.email}</span>
+            <form action={logoutAction}>
+              <button type="submit" className="text-ink-2 hover:text-ink">
+                Salir
+              </button>
+            </form>
+          </nav>
+        </div>
+      </header>
+      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">{children}</main>
+    </div>
+  );
+}

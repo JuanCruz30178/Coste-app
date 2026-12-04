@@ -1,0 +1,127 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { formatCurrency } from "@/lib/format";
+import { primaryButtonClass } from "@/lib/ui";
+
+type FileStatus = {
+  state: "pending" | "uploading" | "done" | "error";
+  message?: string;
+  priceListId?: string;
+};
+
+export function UploadForm() {
+  const router = useRouter();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [statuses, setStatuses] = useState<Record<string, FileStatus>>({});
+  const [running, setRunning] = useState(false);
+
+  function handlePick(e: React.ChangeEvent<HTMLInputElement>) {
+    const picked = Array.from(e.target.files ?? []);
+    setFiles(picked);
+    setStatuses({});
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (files.length === 0 || running) return;
+    setRunning(true);
+
+    for (const file of files) {
+      setStatuses((prev) => ({ ...prev, [file.name]: { state: "uploading" } }));
+      try {
+        const body = new FormData();
+        body.append("file", file);
+        const res = await fetch("/api/upload", { method: "POST", body });
+        const data = await res.json();
+        if (data.ok) {
+          setStatuses((prev) => ({
+            ...prev,
+            [file.name]: {
+              state: "done",
+              message: `${data.itemCount} producto(s) · ganancia ${formatCurrency(data.totalProfit)}`,
+              priceListId: data.priceListId,
+            },
+          }));
+        } else {
+          setStatuses((prev) => ({
+            ...prev,
+            [file.name]: { state: "error", message: data.error ?? "No se pudo procesar." },
+          }));
+        }
+      } catch {
+        setStatuses((prev) => ({
+          ...prev,
+          [file.name]: { state: "error", message: "Error de red al subir el archivo." },
+        }));
+      }
+    }
+
+    setRunning(false);
+    router.refresh();
+  }
+
+  const finished = files.length > 0 && files.every((f) => ["done", "error"].includes(statuses[f.name]?.state));
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <div
+        className="rounded-xl border-2 border-dashed border-line px-6 py-10 text-center cursor-pointer hover:border-brand/50 transition"
+        onClick={() => inputRef.current?.click()}
+      >
+        <input
+          ref={inputRef}
+          type="file"
+          multiple
+          accept=".csv,.xlsx,.pdf"
+          onChange={handlePick}
+          className="hidden"
+        />
+        <p className="text-sm text-ink-2">
+          {files.length > 0 ? `${files.length} archivo(s) seleccionado(s)` : "Hacé clic para elegir tus archivos"}
+        </p>
+        <p className="mt-1 text-xs text-ink-3">Excel (.xlsx), CSV o PDF — hasta 15&nbsp;MB cada uno</p>
+      </div>
+
+      {files.length > 0 && (
+        <ul className="divide-y divide-line-soft rounded-xl border border-line bg-surface">
+          {files.map((file) => {
+            const status = statuses[file.name];
+            return (
+              <li key={file.name} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                <span className="truncate text-ink-2">{file.name}</span>
+                <StatusBadge status={status} />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {!finished ? (
+        <button type="submit" disabled={files.length === 0 || running} className={primaryButtonClass}>
+          {running ? "Procesando…" : `Subir y calcular ${files.length > 0 ? `(${files.length})` : ""}`}
+        </button>
+      ) : (
+        <Link href="/dashboard" className={`${primaryButtonClass} block text-center`}>
+          Ver resultados en el panel
+        </Link>
+      )}
+    </form>
+  );
+}
+
+function StatusBadge({ status }: { status?: FileStatus }) {
+  if (!status || status.state === "pending") {
+    return <span className="shrink-0 text-xs text-ink-3">Pendiente</span>;
+  }
+  if (status.state === "uploading") {
+    return <span className="shrink-0 text-xs text-ink-3">Procesando…</span>;
+  }
+  if (status.state === "done") {
+    return <span className="shrink-0 text-xs font-medium text-profit">{status.message}</span>;
+  }
+  return <span className="shrink-0 max-w-[50%] text-right text-xs font-medium text-loss">{status.message}</span>;
+}

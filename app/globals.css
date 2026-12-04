@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #faf9f6;
+  --paper-2: #f1efe9;
+  --surface: #ffffff;
+  --ink: #1c1b18;
+  --ink-2: #4a4843;
+  --ink-3: #85817a;
+  --line: rgba(28, 27, 24, 0.1);
+  --line-soft: rgba(28, 27, 24, 0.06);
+  --brand: #1f4d3a;
+  --brand-2: #163a2b;
+  --brand-soft: rgba(31, 77, 58, 0.08);
+  --gold: #b8923f;
+  --profit: #1f6d4a;
+  --loss: #a8402e;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --color-brand-soft: var(--brand-soft);
+  --color-gold: var(--gold);
+  --color-profit: var(--profit);
+  --color-loss: var(--loss);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans), -apple-system, "Segoe UI", sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
