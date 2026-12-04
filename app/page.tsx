@@ -4,19 +4,28 @@ import { primaryButtonClass } from "@/lib/ui";
 const STEPS = [
   {
     n: "01",
+    tint: "violet" as const,
     title: "Subís tus listas",
     body: "Excel, CSV o PDF. Podés subir muchos archivos a la vez, cada uno con sus propios productos y precios.",
   },
   {
     n: "02",
+    tint: "brand" as const,
     title: "CosteApp calcula todo",
     body: "Identificamos el producto, el costo y el precio de venta de cada fila y calculamos el margen al instante.",
   },
   {
     n: "03",
+    tint: "gold" as const,
     title: "Ves tu ganancia real",
     body: "Por producto, por lista y en total. Sin planillas armadas a mano ni cálculos manuales.",
   },
+];
+
+const BENEFITS = [
+  { tint: "violet" as const, text: "Sin planillas armadas a mano" },
+  { tint: "brand" as const, text: "Margen por producto y por lista" },
+  { tint: "gold" as const, text: "Historial de todas tus listas subidas" },
 ];
 
 export default function Home() {
@@ -74,11 +83,18 @@ export default function Home() {
         <section id="como-funciona" className="border-t border-line-soft bg-paper-2 py-20">
           <div className="mx-auto max-w-5xl px-6">
             <h2 className="font-display text-center text-3xl text-ink">Cómo funciona</h2>
-            <div className="mt-12 grid gap-8 sm:grid-cols-3">
+            <div className="mt-12 grid gap-6 sm:grid-cols-3">
               {STEPS.map((step) => (
-                <div key={step.n}>
-                  <span className="font-display text-sm text-gold">{step.n}</span>
-                  <h3 className="font-display mt-2 text-xl text-ink">{step.title}</h3>
+                <div
+                  key={step.n}
+                  className="rounded-2xl border border-line bg-surface p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                >
+                  <span
+                    className={`font-display inline-flex h-10 w-10 items-center justify-center rounded-full text-sm ${tintBg(step.tint)} ${tintText(step.tint)}`}
+                  >
+                    {step.n}
+                  </span>
+                  <h3 className="font-display mt-4 text-xl text-ink">{step.title}</h3>
                   <p className="mt-2 text-sm text-ink-2">{step.body}</p>
                 </div>
               ))}
@@ -96,24 +112,25 @@ export default function Home() {
                   pedido conviene, CosteApp te ahorra ese trabajo manual desde el primer archivo que subas.
                 </p>
                 <ul className="mt-6 space-y-3 text-sm text-ink-2">
-                  <li className="flex gap-2">
-                    <span className="text-brand">✓</span> Sin planillas armadas a mano
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="text-brand">✓</span> Margen por producto y por lista
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="text-brand">✓</span> Historial de todas tus listas subidas
-                  </li>
+                  {BENEFITS.map((b) => (
+                    <li key={b.text} className="flex items-center gap-3">
+                      <span
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${tintBg(b.tint)} ${tintText(b.tint)}`}
+                      >
+                        ✓
+                      </span>
+                      {b.text}
+                    </li>
+                  ))}
                 </ul>
               </div>
-              <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
+              <div className="rounded-2xl border border-line bg-surface p-6 shadow-[0_12px_30px_rgba(124,92,252,0.12)]">
                 <p className="text-xs uppercase tracking-wide text-ink-3">Ejemplo</p>
-                <div className="mt-4 space-y-3">
-                  <Row label="Facturación" value="$4.280.500" />
-                  <Row label="Costo" value="$3.015.200" />
-                  <Row label="Ganancia" value="$1.265.300" tone="profit" />
-                  <Row label="Margen" value="29,6%" />
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <StatTile tint="violet" label="Facturación" value="$4.280.500" />
+                  <StatTile tint="neutral" label="Costo" value="$3.015.200" />
+                  <StatTile tint="brand" label="Ganancia" value="+$1.265.300" />
+                  <StatTile tint="gold" label="Margen" value="29,6%" />
                 </div>
               </div>
             </div>
@@ -141,38 +158,27 @@ export default function Home() {
   );
 }
 
-function Row({ label, value, tone }: { label: string; value: string; tone?: "profit" }) {
-  return (
-    <div className="flex items-center justify-between text-sm">
-      <span className="text-ink-3">{label}</span>
-      <span className={`font-medium tabular-nums ${tone === "profit" ? "text-profit" : "text-ink"}`}>{value}</span>
-    </div>
-  );
+type Tint = "violet" | "brand" | "gold" | "neutral";
+
+function tintBg(tint: Tint): string {
+  if (tint === "violet") return "bg-violet-soft";
+  if (tint === "brand") return "bg-brand-soft";
+  if (tint === "gold") return "bg-gold-soft";
+  return "bg-paper-2";
 }
 
-function StatTile({
-  tint,
-  label,
-  value,
-}: {
-  tint: "violet" | "brand" | "gold" | "neutral";
-  label: string;
-  value: string;
-}) {
-  const bg =
-    tint === "violet"
-      ? "bg-violet-soft"
-      : tint === "brand"
-        ? "bg-brand-soft"
-        : tint === "gold"
-          ? "bg-gold-soft"
-          : "bg-paper-2";
-  const valueColor = tint === "brand" ? "text-brand-2" : tint === "gold" ? "text-gold" : "text-ink";
+function tintText(tint: Tint): string {
+  if (tint === "violet") return "text-violet";
+  if (tint === "brand") return "text-brand-2";
+  if (tint === "gold") return "text-gold";
+  return "text-ink";
+}
 
+function StatTile({ tint, label, value }: { tint: Tint; label: string; value: string }) {
   return (
-    <div className={`rounded-xl p-3.5 ${bg}`}>
+    <div className={`rounded-xl p-3.5 ${tintBg(tint)}`}>
       <p className="text-[11px] uppercase tracking-wide text-ink-3">{label}</p>
-      <p className={`font-display mt-1 text-lg ${valueColor}`}>{value}</p>
+      <p className={`font-display mt-1 text-lg ${tintText(tint)}`}>{value}</p>
     </div>
   );
 }
