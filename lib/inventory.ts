@@ -3,6 +3,7 @@ import { Prisma } from "@/app/generated/prisma/client";
 import { normalizeName } from "@/lib/normalizeName";
 import { roundMoney } from "@/lib/parse/number";
 import type { ParsedRow } from "@/lib/parse/types";
+import { getOpenSession } from "@/lib/cash";
 
 /** Finds or creates the user's Product for a given name, inside an existing transaction. */
 async function findOrCreateProduct(
@@ -107,12 +108,13 @@ export async function registerSale(
   const revenue = roundMoney(unitPrice * quantity);
   const cost = roundMoney(unitCost * quantity);
   const profit = roundMoney(revenue - cost);
+  const openSession = await getOpenSession(userId);
 
-  await prisma.$transaction([
-    prisma.sale.create({
+  await prisma.$transaction(async (tx) => {
+    const sale = await tx.sale.create({
       data: { userId, productId, clientId: clientId || null, quantity, unitCost, unitPrice, profit },
-    }),
-    prisma.product.update({
+    });
+    await tx.product.update({
       where: { id: productId },
       data: {
         currentStock: { decrement: quantity },
@@ -120,8 +122,19 @@ export async function registerSale(
         totalSaleRevenue: { increment: revenue },
         totalSaleCost: { increment: cost },
       },
-    }),
-  ]);
+    });
+    await tx.cashMovement.create({
+      data: {
+        userId,
+        cashSessionId: openSession?.id ?? null,
+        type: "income",
+        amount: revenue,
+        description: `Venta: ${product.name}`,
+        source: "sale",
+        saleId: sale.id,
+      },
+    });
+  });
 
   return { ok: true };
 }
@@ -164,15 +177,17 @@ export async function registerQuickSale(
     }
   }
 
-  const operations = lines.flatMap((line) => {
-    const product = productMap.get(line.productId)!;
-    const unitCost = product.lastUnitCost.toNumber();
-    const revenue = roundMoney(line.unitPrice * line.quantity);
-    const cost = roundMoney(unitCost * line.quantity);
-    const profit = roundMoney(revenue - cost);
+  const openSession = await getOpenSession(userId);
 
-    return [
-      prisma.sale.create({
+  await prisma.$transaction(async (tx) => {
+    for (const line of lines) {
+      const product = productMap.get(line.productId)!;
+      const unitCost = product.lastUnitCost.toNumber();
+      const revenue = roundMoney(line.unitPrice * line.quantity);
+      const cost = roundMoney(unitCost * line.quantity);
+      const profit = roundMoney(revenue - cost);
+
+      const sale = await tx.sale.create({
         data: {
           userId,
           productId: line.productId,
@@ -182,8 +197,8 @@ export async function registerQuickSale(
           unitPrice: line.unitPrice,
           profit,
         },
-      }),
-      prisma.product.update({
+      });
+      await tx.product.update({
         where: { id: line.productId },
         data: {
           currentStock: { decrement: line.quantity },
@@ -191,10 +206,20 @@ export async function registerQuickSale(
           totalSaleRevenue: { increment: revenue },
           totalSaleCost: { increment: cost },
         },
-      }),
-    ];
+      });
+      await tx.cashMovement.create({
+        data: {
+          userId,
+          cashSessionId: openSession?.id ?? null,
+          type: "income",
+          amount: revenue,
+          description: `Venta: ${product.name}`,
+          source: "sale",
+          saleId: sale.id,
+        },
+      });
+    }
   });
 
-  await prisma.$transaction(operations);
   return { ok: true };
 }

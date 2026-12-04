@@ -21,6 +21,8 @@ model User {
   stockReceipts StockReceipt[]
   sales         Sale[]
   clients       Client[]
+  cashSessions  CashSession[]
+  cashMovements CashMovement[]
 }
 
 model PriceList {
@@ -142,4 +144,35 @@ model Client {
   sales     Sale[]
 
   @@index([userId, name])
+}
+
+model CashSession {
+  id             String         @id @default(cuid())
+  userId         String
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  openingBalance Decimal        @db.Decimal(14, 2)
+  closingCounted Decimal?       @db.Decimal(14, 2)
+  status         String         @default("open")
+  openedAt       DateTime       @default(now())
+  closedAt       DateTime?
+  movements      CashMovement[]
+
+  @@index([userId, status])
+}
+
+model CashMovement {
+  id            String       @id @default(cuid())
+  userId        String
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cashSessionId String?
+  cashSession   CashSession? @relation(fields: [cashSessionId], references: [id], onDelete: SetNull)
+  type          String
+  amount        Decimal      @db.Decimal(14, 2)
+  description   String
+  source        String       @default("manual")
+  saleId        String?
+  createdAt     DateTime     @default(now())
+
+  @@index([userId, createdAt])
+  @@index([cashSessionId])
 }
