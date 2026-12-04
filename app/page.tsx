@@ -32,11 +32,11 @@ export default function Home() {
   return (
     <div className="flex flex-col flex-1">
       <header className="relative z-10 border-b border-line-soft">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:flex-nowrap sm:gap-2 sm:px-6 sm:py-5">
+        <div className="mx-auto flex max-w-5xl flex-col items-center gap-3 px-4 py-4 sm:flex-row sm:justify-between sm:gap-2 sm:px-6 sm:py-5">
           <span className="font-display text-xl text-ink sm:text-2xl md:text-3xl">
             Coste<span className="gradient-text">App</span>
           </span>
-          <nav className="flex w-full shrink-0 flex-wrap items-center justify-end gap-1.5 sm:w-auto sm:flex-nowrap sm:gap-3">
+          <nav className="flex w-full flex-wrap items-center justify-center gap-1.5 sm:w-auto sm:flex-nowrap sm:justify-end sm:gap-3">
             <Link
               href="/login"
               className={`inline-flex shrink-0 whitespace-nowrap ${secondaryButtonClass} text-sm sm:text-base`}
@@ -45,7 +45,7 @@ export default function Home() {
             </Link>
             <Link
               href="/login/empleado"
-              className={`hidden shrink-0 whitespace-nowrap ${secondaryButtonClass} sm:inline-flex sm:text-base`}
+              className={`inline-flex shrink-0 whitespace-nowrap ${secondaryButtonClass} text-sm sm:text-base`}
             >
               Soy empleado
             </Link>
