@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { primaryButtonClass } from "@/lib/ui";
+import { primaryButtonClass, secondaryButtonClass } from "@/lib/ui";
 
 const STEPS = [
   {
@@ -32,19 +32,29 @@ export default function Home() {
   return (
     <div className="flex flex-col flex-1">
       <header className="relative z-10 border-b border-line-soft">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
-          <span className="font-display text-xl text-ink">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:flex-nowrap sm:gap-2 sm:px-6 sm:py-5">
+          <span className="font-display text-xl text-ink sm:text-2xl md:text-3xl">
             Coste<span className="gradient-text">App</span>
           </span>
-          <nav className="flex items-center gap-4 text-sm">
-            <Link href="/login" className="text-ink-2 hover:text-ink">
+          <nav className="flex w-full shrink-0 flex-wrap items-center justify-end gap-1.5 sm:w-auto sm:flex-nowrap sm:gap-3">
+            <Link
+              href="/login"
+              className={`inline-flex shrink-0 whitespace-nowrap ${secondaryButtonClass} text-sm sm:text-base`}
+            >
               Ingresar
             </Link>
-            <Link href="/login/empleado" className="hidden text-ink-3 hover:text-ink sm:inline">
+            <Link
+              href="/login/empleado"
+              className={`hidden shrink-0 whitespace-nowrap ${secondaryButtonClass} sm:inline-flex sm:text-base`}
+            >
               Soy empleado
             </Link>
-            <Link href="/signup" className={`${primaryButtonClass} w-auto px-4 py-2`}>
-              Crear cuenta gratis
+            <Link
+              href="/signup"
+              className={`${primaryButtonClass} w-auto shrink-0 whitespace-nowrap text-sm sm:text-base`}
+            >
+              <span className="sm:hidden">Crear cuenta</span>
+              <span className="hidden sm:inline">Crear cuenta gratis</span>
             </Link>
           </nav>
         </div>
@@ -62,7 +72,8 @@ export default function Home() {
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-lg text-ink-2">
               CosteApp lee tus listas de precios y calcula tu costo, tu ganancia y tu margen automáticamente —
-              para que dejes de armar planillas a mano, vendas lo que vendas.
+              para que dejes de armar planillas a mano, vendas lo que vendas. Además, controlás tus productos,
+              tus ventas del día y el resultado final al cerrar la caja, todo en un mismo lugar.
             </p>
             <div className="mt-8 flex items-center justify-center gap-4">
               <Link href="/signup" className={`${primaryButtonClass} w-auto px-6`}>
