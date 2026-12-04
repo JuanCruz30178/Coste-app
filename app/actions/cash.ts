@@ -1,5 +1,6 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/auth";
 import { openCashSession, closeCashSession, addCashMovement } from "@/lib/cash";
@@ -28,7 +29,7 @@ export async function closeSessionAction(_prevState: CashFormState, formData: Fo
   if (!result.ok) return { error: result.error };
 
   revalidatePath("/dashboard/caja");
-  return null;
+  redirect(`/dashboard/caja/closed/${sessionId}`);
 }
 
 export async function addMovementAction(_prevState: CashFormState, formData: FormData): Promise<CashFormState> {
