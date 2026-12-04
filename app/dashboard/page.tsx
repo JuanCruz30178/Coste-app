@@ -43,14 +43,15 @@ export default async function DashboardPage() {
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <SummaryCard label="Facturación" value={formatCurrency(totalRevenue)} />
+        <SummaryCard label="Facturación" value={formatCurrency(totalRevenue)} tint="violet" />
         <SummaryCard label="Costo" value={formatCurrency(totalCost)} />
         <SummaryCard
           label="Ganancia"
           value={formatCurrency(totalProfit)}
           tone={totalProfit >= 0 ? "profit" : "loss"}
+          tint="brand"
         />
-        <SummaryCard label="Margen promedio" value={formatPercent(marginPercent)} />
+        <SummaryCard label="Margen promedio" value={formatPercent(marginPercent)} tint="gold" />
       </div>
 
       <div className="mt-8 overflow-hidden rounded-2xl border border-line bg-surface">

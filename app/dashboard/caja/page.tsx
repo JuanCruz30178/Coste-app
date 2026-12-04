@@ -60,10 +60,10 @@ export default async function CajaPage() {
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <SummaryCard label="Saldo inicial" value={formatCurrency(openSession.openingBalance.toNumber())} />
-        <SummaryCard label="Ingresos" value={formatCurrency(summary.income)} tone="profit" />
+        <SummaryCard label="Saldo inicial" value={formatCurrency(openSession.openingBalance.toNumber())} tint="violet" />
+        <SummaryCard label="Ingresos" value={formatCurrency(summary.income)} tone="profit" tint="brand" />
         <SummaryCard label="Egresos" value={formatCurrency(summary.expense)} tone="loss" />
-        <SummaryCard label="Saldo esperado" value={formatCurrency(expected)} />
+        <SummaryCard label="Saldo esperado" value={formatCurrency(expected)} tint="gold" />
       </div>
 
       <h2 className="font-display mt-8 text-xl text-ink">Agregar movimiento</h2>

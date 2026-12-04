@@ -42,9 +42,9 @@ export default async function StockPage() {
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
-        <SummaryCard label="Valor del stock (a costo)" value={formatCurrency(totalStockValue)} />
-        <SummaryCard label="Ganancia acumulada" value={formatCurrency(totalProfit)} tone="profit" />
-        <SummaryCard label="Unidades vendidas" value={String(totalSold)} />
+        <SummaryCard label="Valor del stock (a costo)" value={formatCurrency(totalStockValue)} tint="violet" />
+        <SummaryCard label="Ganancia acumulada" value={formatCurrency(totalProfit)} tone="profit" tint="brand" />
+        <SummaryCard label="Unidades vendidas" value={String(totalSold)} tint="gold" />
       </div>
 
       <div className="mt-8 overflow-hidden rounded-2xl border border-line bg-surface">

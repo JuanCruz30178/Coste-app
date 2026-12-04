@@ -23,9 +23,9 @@ export default async function StatsPage() {
       <p className="mt-1 text-sm text-ink-3">Últimos 30 días</p>
 
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
-        <SummaryCard label="Facturación" value={formatCurrency(totals.revenue)} />
-        <SummaryCard label="Ganancia" value={formatCurrency(totals.profit)} tone="profit" />
-        <SummaryCard label="Unidades vendidas" value={String(totals.unitsSold)} />
+        <SummaryCard label="Facturación" value={formatCurrency(totals.revenue)} tint="violet" />
+        <SummaryCard label="Ganancia" value={formatCurrency(totals.profit)} tone="profit" tint="brand" />
+        <SummaryCard label="Unidades vendidas" value={String(totals.unitsSold)} tint="gold" />
       </div>
 
       {!hasAnySales ? (

@@ -4,4 +4,4 @@ export const inputClass =
 export const labelClass = "mb-1.5 block text-sm font-medium text-ink-2";
 
 export const primaryButtonClass =
-  "inline-flex w-full items-center justify-center rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-2 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex w-full items-center justify-center rounded-full bg-gradient-to-r from-violet to-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60";

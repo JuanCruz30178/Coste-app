@@ -13,10 +13,10 @@ export function AuthCard({
   footer: ReactNode;
 }) {
   return (
-    <main className="flex min-h-screen items-center justify-center px-6 py-16">
-      <div className="w-full max-w-sm">
+    <main className="gradient-mesh flex min-h-screen items-center justify-center px-6 py-16">
+      <div className="relative w-full max-w-sm">
         <Link href="/" className="font-display text-2xl text-ink">
-          CosteApp
+          Coste<span className="gradient-text">App</span>
         </Link>
         <h1 className="font-display mt-8 text-3xl text-ink">{title}</h1>
         <p className="mt-2 text-sm text-ink-3">{subtitle}</p>

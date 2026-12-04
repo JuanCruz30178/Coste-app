@@ -22,9 +22,11 @@ const STEPS = [
 export default function Home() {
   return (
     <div className="flex flex-col flex-1">
-      <header className="border-b border-line-soft">
+      <header className="relative border-b border-line-soft">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
-          <span className="font-display text-xl text-ink">CosteApp</span>
+          <span className="font-display text-xl text-ink">
+            Coste<span className="gradient-text">App</span>
+          </span>
           <nav className="flex items-center gap-4 text-sm">
             <Link href="/login" className="text-ink-2 hover:text-ink">
               Ingresar
@@ -37,21 +39,35 @@ export default function Home() {
       </header>
 
       <main className="flex-1">
-        <section className="mx-auto max-w-3xl px-6 pb-20 pt-20 text-center sm:pt-28">
-          <h1 className="font-display text-4xl leading-tight text-ink sm:text-5xl">
-            Sabé cuánto ganás, lista por lista.
-          </h1>
-          <p className="mx-auto mt-5 max-w-xl text-lg text-ink-2">
-            CosteApp lee tus listas de precios y calcula tu costo, tu ganancia y tu margen automáticamente — para
-            que dejes de armar planillas a mano, vendas lo que vendas.
-          </p>
-          <div className="mt-8 flex items-center justify-center gap-4">
-            <Link href="/signup" className={`${primaryButtonClass} w-auto px-6`}>
-              Empezar gratis
-            </Link>
-            <a href="#como-funciona" className="text-sm font-medium text-ink-2 hover:text-ink">
-              Ver cómo funciona →
-            </a>
+        <section className="gradient-mesh overflow-hidden">
+          <div className="relative mx-auto max-w-3xl px-6 pb-16 pt-16 text-center sm:pt-24">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3.5 py-1.5 text-xs font-semibold text-brand-2">
+              ● Para pymes y comercios
+            </span>
+            <h1 className="font-display mt-5 text-4xl leading-tight text-ink sm:text-5xl">
+              Sabé cuánto ganás, lista por lista.
+            </h1>
+            <p className="mx-auto mt-5 max-w-xl text-lg text-ink-2">
+              CosteApp lee tus listas de precios y calcula tu costo, tu ganancia y tu margen automáticamente —
+              para que dejes de armar planillas a mano, vendas lo que vendas.
+            </p>
+            <div className="mt-8 flex items-center justify-center gap-4">
+              <Link href="/signup" className={`${primaryButtonClass} w-auto px-6`}>
+                Empezar gratis
+              </Link>
+              <a href="#como-funciona" className="text-sm font-medium text-ink-2 hover:text-ink">
+                Ver cómo funciona →
+              </a>
+            </div>
+
+            <div className="relative mt-12 rounded-2xl border border-line bg-surface p-5 text-left shadow-[0_12px_30px_rgba(22,199,132,0.12)]">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <StatTile tint="violet" label="Facturación" value="$4.280.500" />
+                <StatTile tint="neutral" label="Costo" value="$3.015.200" />
+                <StatTile tint="brand" label="Ganancia" value="+$1.265.300" />
+                <StatTile tint="gold" label="Margen" value="29,6%" />
+              </div>
+            </div>
           </div>
         </section>
 
@@ -104,13 +120,13 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="border-t border-line-soft bg-brand py-16 text-center">
+        <section className="border-t border-line-soft bg-gradient-to-r from-violet to-brand py-16 text-center">
           <div className="mx-auto max-w-2xl px-6">
             <h2 className="font-display text-3xl text-white">Probalo con tu primera lista</h2>
             <p className="mt-3 text-white/80">Crear una cuenta es gratis y no necesitás tarjeta.</p>
             <Link
               href="/signup"
-              className="mt-6 inline-flex items-center justify-center rounded-lg bg-white px-6 py-2.5 text-sm font-semibold text-brand-2 transition hover:bg-paper-2"
+              className="mt-6 inline-flex items-center justify-center rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-ink transition hover:bg-paper-2"
             >
               Crear cuenta gratis
             </Link>
@@ -130,6 +146,33 @@ function Row({ label, value, tone }: { label: string; value: string; tone?: "pro
     <div className="flex items-center justify-between text-sm">
       <span className="text-ink-3">{label}</span>
       <span className={`font-medium tabular-nums ${tone === "profit" ? "text-profit" : "text-ink"}`}>{value}</span>
+    </div>
+  );
+}
+
+function StatTile({
+  tint,
+  label,
+  value,
+}: {
+  tint: "violet" | "brand" | "gold" | "neutral";
+  label: string;
+  value: string;
+}) {
+  const bg =
+    tint === "violet"
+      ? "bg-violet-soft"
+      : tint === "brand"
+        ? "bg-brand-soft"
+        : tint === "gold"
+          ? "bg-gold-soft"
+          : "bg-paper-2";
+  const valueColor = tint === "brand" ? "text-brand-2" : tint === "gold" ? "text-gold" : "text-ink";
+
+  return (
+    <div className={`rounded-xl p-3.5 ${bg}`}>
+      <p className="text-[11px] uppercase tracking-wide text-ink-3">{label}</p>
+      <p className={`font-display mt-1 text-lg ${valueColor}`}>{value}</p>
     </div>
   );
 }
