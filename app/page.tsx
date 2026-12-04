@@ -28,6 +28,54 @@ const BENEFITS = [
   { tint: "gold" as const, text: "Historial de todas tus listas subidas" },
 ];
 
+const FEATURES = [
+  {
+    tint: "violet" as const,
+    title: "Listas de precios",
+    body: "Subí Excel, CSV o PDF y calculamos costo, precio y margen de cada producto al instante.",
+  },
+  {
+    tint: "brand" as const,
+    title: "Inventario y stock",
+    body: "Cargá lo que te llegó de tus proveedores y mirá cuánto tenés, cuánto vendiste y cuánto ganaste.",
+  },
+  {
+    tint: "gold" as const,
+    title: "Venta rápida",
+    body: "Escaneá el código de barras o buscá el producto por nombre y armá la venta en segundos.",
+  },
+  {
+    tint: "violet" as const,
+    title: "Clientes",
+    body: "Guardá tus clientes y su historial de compras para saber quién te compra qué.",
+  },
+  {
+    tint: "brand" as const,
+    title: "Caja",
+    body: "Abrí la caja con un saldo inicial, cargá ingresos y egresos, y cerrala con el conteo del día.",
+  },
+  {
+    tint: "gold" as const,
+    title: "Órdenes",
+    body: "Anotá cada venta como en un talonario de papel, y al cerrar caja te avisa si algún precio no coincide.",
+  },
+  {
+    tint: "violet" as const,
+    title: "Pedidos",
+    body: "Encargos de clientes con fecha de entrega, en una lista y en un calendario que avisa los que están por vencer.",
+  },
+  {
+    tint: "brand" as const,
+    title: "Estadísticas",
+    body: "Ventas por día y por mes, y tus productos más vendidos, para saber cómo te está yendo de un vistazo.",
+  },
+  {
+    tint: "gold" as const,
+    title: "Empleados",
+    body: "Creales un acceso a tus empleados con su propio panel: Crear orden, Productos y Pedidos, sin ver el resto.",
+  },
+];
+
 export default function Home() {
   return (
     <div className="flex flex-col flex-1">
@@ -119,6 +167,28 @@ export default function Home() {
 
         <section className="relative py-20">
           <div className="mx-auto max-w-5xl px-6">
+            <h2 className="font-display text-center text-3xl text-ink">Todo lo que podés manejar desde un solo lugar</h2>
+            <p className="mx-auto mt-3 max-w-xl text-center text-ink-2">
+              CosteApp no es solo para calcular márgenes — es el panel completo de tu negocio, del día a día al
+              cierre de caja.
+            </p>
+            <div className="mt-12 grid gap-6 sm:grid-cols-3">
+              {FEATURES.map((feature) => (
+                <div
+                  key={feature.title}
+                  className="rounded-2xl border border-line bg-surface p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                >
+                  <span className={`inline-flex h-2.5 w-2.5 rounded-full ${tintDot(feature.tint)}`} />
+                  <h3 className="font-display mt-3 text-lg text-ink">{feature.title}</h3>
+                  <p className="mt-2 text-sm text-ink-2">{feature.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="relative py-20">
+          <div className="mx-auto max-w-5xl px-6">
             <div className="grid items-center gap-10 sm:grid-cols-2">
               <div>
                 <h2 className="font-display text-3xl text-ink">Para empresas chicas y grandes</h2>
@@ -181,6 +251,13 @@ function tintBg(tint: Tint): string {
   if (tint === "brand") return "bg-brand-soft";
   if (tint === "gold") return "bg-gold-soft";
   return "bg-paper-2";
+}
+
+function tintDot(tint: Tint): string {
+  if (tint === "violet") return "bg-violet";
+  if (tint === "brand") return "bg-brand";
+  if (tint === "gold") return "bg-gold";
+  return "bg-ink-3";
 }
 
 function tintText(tint: Tint): string {
