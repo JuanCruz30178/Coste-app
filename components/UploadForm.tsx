@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { upload } from "@vercel/blob/client";
 import { formatCurrency } from "@/lib/format";
 import { primaryButtonClass } from "@/lib/ui";
 
@@ -13,7 +14,7 @@ type FileStatus = {
 
 type UploadResult = { ok: true; itemCount: number; [key: string]: unknown } | { ok: false; error: string };
 
-const MAX_FILE_BYTES = 4 * 1024 * 1024;
+const MAX_FILE_BYTES = 25 * 1024 * 1024;
 
 function describeSuccess(mode: "priceList" | "stock", data: UploadResult): string {
   if (!data.ok) return "";
@@ -55,15 +56,22 @@ export function UploadForm({
       if (file.size > MAX_FILE_BYTES) {
         setStatuses((prev) => ({
           ...prev,
-          [file.name]: { state: "error", message: "El archivo supera el máximo de 4 MB." },
+          [file.name]: { state: "error", message: "El archivo supera el máximo de 25 MB." },
         }));
         continue;
       }
 
       try {
-        const body = new FormData();
-        body.append("file", file);
-        const res = await fetch(endpoint, { method: "POST", body });
+        const blob = await upload(file.name, file, {
+          access: "public",
+          handleUploadUrl: "/api/blob-upload",
+        });
+
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ blobUrl: blob.url, fileName: file.name }),
+        });
 
         let data: UploadResult;
         try {
@@ -71,10 +79,7 @@ export function UploadForm({
         } catch {
           setStatuses((prev) => ({
             ...prev,
-            [file.name]: {
-              state: "error",
-              message: res.status === 413 ? "El archivo es demasiado pesado para subir." : `Error del servidor (${res.status}).`,
-            },
+            [file.name]: { state: "error", message: `Error del servidor (${res.status}).` },
           }));
           continue;
         }
@@ -124,7 +129,7 @@ export function UploadForm({
         <p className="text-sm text-ink-2">
           {files.length > 0 ? `${files.length} archivo(s) seleccionado(s)` : "Hacé clic para elegir tus archivos"}
         </p>
-        <p className="mt-1 text-xs text-ink-3">Excel (.xlsx), CSV o PDF — hasta 4&nbsp;MB cada uno</p>
+        <p className="mt-1 text-xs text-ink-3">Excel (.xlsx), CSV o PDF — hasta 25&nbsp;MB cada uno</p>
       </div>
 
       {files.length > 0 && (

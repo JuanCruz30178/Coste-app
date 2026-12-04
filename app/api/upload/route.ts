@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { del } from "@vercel/blob";
 import { getSession } from "@/lib/auth";
 import { parseFile, detectFormat } from "@/lib/parse";
 import { computeLineItems, computeTotals } from "@/lib/margins";
 import { prisma } from "@/lib/db";
 
-// Vercel's serverless functions reject request bodies over ~4.5 MB before this code
-// ever runs, so we keep our own limit under that to give a clear message instead.
-const MAX_FILE_BYTES = 4 * 1024 * 1024;
+const MAX_FILE_BYTES = 25 * 1024 * 1024;
 
 export async function POST(request: NextRequest) {
   const session = await getSession();
@@ -14,31 +13,44 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false, error: "No autenticado." }, { status: 401 });
   }
 
-  const formData = await request.formData();
-  const file = formData.get("file");
+  const { blobUrl, fileName } = (await request.json().catch(() => ({}))) as {
+    blobUrl?: string;
+    fileName?: string;
+  };
 
-  if (!(file instanceof File)) {
+  if (!blobUrl || !fileName) {
     return NextResponse.json({ ok: false, error: "No se recibió ningún archivo." }, { status: 400 });
   }
-  if (file.size === 0) {
+
+  let buffer: Buffer;
+  try {
+    const fileRes = await fetch(blobUrl);
+    if (!fileRes.ok) throw new Error(`status ${fileRes.status}`);
+    buffer = Buffer.from(await fileRes.arrayBuffer());
+  } catch {
+    return NextResponse.json({ ok: false, error: "No se pudo leer el archivo subido." }, { status: 400 });
+  } finally {
+    del(blobUrl).catch(() => {});
+  }
+
+  if (buffer.length === 0) {
     return NextResponse.json({ ok: false, error: "El archivo está vacío." }, { status: 400 });
   }
-  if (file.size > MAX_FILE_BYTES) {
+  if (buffer.length > MAX_FILE_BYTES) {
     return NextResponse.json(
-      { ok: false, error: "El archivo supera el tamaño máximo permitido (4 MB)." },
+      { ok: false, error: "El archivo supera el tamaño máximo permitido (25 MB)." },
       { status: 400 },
     );
   }
 
-  const format = detectFormat(file.name) ?? "desconocido";
-  const buffer = Buffer.from(await file.arrayBuffer());
-  const outcome = await parseFile(file.name, buffer);
+  const format = detectFormat(fileName) ?? "desconocido";
+  const outcome = await parseFile(fileName, buffer);
 
   if (!outcome.ok) {
     const saved = await prisma.priceList.create({
       data: {
         userId: session.businessId,
-        fileName: file.name,
+        fileName,
         sourceFormat: format,
         status: "error",
         errorMessage: outcome.error,
@@ -47,7 +59,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       ok: false,
       priceListId: saved.id,
-      fileName: file.name,
+      fileName,
       error: outcome.error,
     });
   }
@@ -58,7 +70,7 @@ export async function POST(request: NextRequest) {
   const saved = await prisma.priceList.create({
     data: {
       userId: session.businessId,
-      fileName: file.name,
+      fileName,
       sourceFormat: format,
       status: "processed",
       errorMessage: outcome.warning ?? null,
@@ -86,7 +98,7 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({
     ok: true,
     priceListId: saved.id,
-    fileName: file.name,
+    fileName,
     itemCount: totals.itemCount,
     totalProfit: totals.totalProfit,
     warning: outcome.warning ?? null,
