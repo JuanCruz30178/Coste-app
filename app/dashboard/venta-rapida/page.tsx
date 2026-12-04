@@ -1,12 +1,12 @@
-import { requireSession } from "@/lib/auth";
+import { requireOwnerSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { QuickSale } from "@/components/QuickSale";
 
 export default async function QuickSalePage() {
-  const session = await requireSession();
+  const session = await requireOwnerSession();
 
   const clients = await prisma.client.findMany({
-    where: { userId: session.userId },
+    where: { userId: session.businessId },
     orderBy: { name: "asc" },
     select: { id: true, name: true },
   });

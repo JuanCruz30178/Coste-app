@@ -5,9 +5,9 @@ export default function NewTicketPage() {
   return (
     <div className="mx-auto max-w-lg">
       <Link href="/dashboard/tickets" className="text-sm text-ink-3 hover:text-ink">
-        ← Tickets
+        ← Órdenes
       </Link>
-      <h1 className="font-display mt-3 text-2xl text-ink">Nuevo ticket</h1>
+      <h1 className="font-display mt-3 text-2xl text-ink">Nueva orden</h1>
       <p className="mt-1 text-sm text-ink-3">
         Anotá lo que se lleva el cliente, como en un ticket de papel: producto, cantidad y precio. El total se
         calcula solo.

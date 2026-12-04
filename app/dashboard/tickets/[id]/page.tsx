@@ -9,7 +9,7 @@ export default async function TicketDetailPage(props: PageProps<"/dashboard/tick
   const session = await requireSession();
 
   const ticket = await prisma.ticket.findFirst({
-    where: { id, userId: session.userId },
+    where: { id, userId: session.businessId },
     include: { items: { orderBy: { rowIndex: "asc" } } },
   });
   if (!ticket) notFound();
@@ -17,12 +17,15 @@ export default async function TicketDetailPage(props: PageProps<"/dashboard/tick
   return (
     <div className="mx-auto max-w-lg">
       <Link href="/dashboard/tickets" className="text-sm text-ink-3 hover:text-ink">
-        ← Tickets
+        ← Órdenes
       </Link>
       <div className="mt-3 flex items-center justify-between">
-        <h1 className="font-display text-2xl text-ink">Ticket #{ticket.number}</h1>
+        <h1 className="font-display text-2xl text-ink">Orden #{ticket.number}</h1>
         <span className="text-sm text-ink-3">{formatDate(ticket.createdAt)}</span>
       </div>
+      {ticket.createdByName && (
+        <p className="mt-1 text-sm text-ink-3">Cargada por {ticket.createdByName}</p>
+      )}
 
       <div className="mt-6 overflow-hidden rounded-2xl border border-line bg-surface">
         <table className="w-full text-left text-sm">

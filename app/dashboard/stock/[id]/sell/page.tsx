@@ -1,17 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireSession } from "@/lib/auth";
+import { requireOwnerSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { formatCurrency } from "@/lib/format";
 import { SellForm } from "@/components/SellForm";
 
 export default async function SellProductPage(props: PageProps<"/dashboard/stock/[id]/sell">) {
   const { id } = await props.params;
-  const session = await requireSession();
+  const session = await requireOwnerSession();
 
   const [product, clients] = await Promise.all([
-    prisma.product.findFirst({ where: { id, userId: session.userId } }),
-    prisma.client.findMany({ where: { userId: session.userId }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    prisma.product.findFirst({ where: { id, userId: session.businessId } }),
+    prisma.client.findMany({ where: { userId: session.businessId }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);
   if (!product) notFound();
 

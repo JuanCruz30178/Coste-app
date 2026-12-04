@@ -8,7 +8,7 @@ const MAX_FILE_BYTES = 15 * 1024 * 1024;
 
 export async function POST(request: NextRequest) {
   const session = await getSession();
-  if (!session) {
+  if (!session || session.role !== "owner") {
     return NextResponse.json({ ok: false, error: "No autenticado." }, { status: 401 });
   }
 
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
   if (!outcome.ok) {
     const saved = await prisma.priceList.create({
       data: {
-        userId: session.userId,
+        userId: session.businessId,
         fileName: file.name,
         sourceFormat: format,
         status: "error",
@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
 
   const saved = await prisma.priceList.create({
     data: {
-      userId: session.userId,
+      userId: session.businessId,
       fileName: file.name,
       sourceFormat: format,
       status: "processed",

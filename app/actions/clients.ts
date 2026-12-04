@@ -4,7 +4,7 @@ import { z } from "zod";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
-import { requireSession } from "@/lib/auth";
+import { requireOwnerSession } from "@/lib/auth";
 
 export type ClientFormState = { error?: string } | null;
 
@@ -16,7 +16,7 @@ const clientSchema = z.object({
 });
 
 export async function createClientAction(_prevState: ClientFormState, formData: FormData): Promise<ClientFormState> {
-  const session = await requireSession();
+  const session = await requireOwnerSession();
   const parsed = clientSchema.safeParse({
     name: formData.get("name"),
     phone: formData.get("phone"),
@@ -29,7 +29,7 @@ export async function createClientAction(_prevState: ClientFormState, formData: 
 
   const client = await prisma.client.create({
     data: {
-      userId: session.userId,
+      userId: session.businessId,
       name: parsed.data.name,
       phone: parsed.data.phone || null,
       email: parsed.data.email || null,
@@ -42,7 +42,7 @@ export async function createClientAction(_prevState: ClientFormState, formData: 
 }
 
 export async function updateClientAction(_prevState: ClientFormState, formData: FormData): Promise<ClientFormState> {
-  const session = await requireSession();
+  const session = await requireOwnerSession();
   const id = String(formData.get("id") ?? "");
   const parsed = clientSchema.safeParse({
     name: formData.get("name"),
@@ -55,7 +55,7 @@ export async function updateClientAction(_prevState: ClientFormState, formData: 
   }
 
   const result = await prisma.client.updateMany({
-    where: { id, userId: session.userId },
+    where: { id, userId: session.businessId },
     data: {
       name: parsed.data.name,
       phone: parsed.data.phone || null,
@@ -70,11 +70,11 @@ export async function updateClientAction(_prevState: ClientFormState, formData: 
 }
 
 export async function deleteClientAction(formData: FormData) {
-  const session = await requireSession();
+  const session = await requireOwnerSession();
   const id = String(formData.get("id") ?? "");
   if (!id) return;
 
-  await prisma.client.deleteMany({ where: { id, userId: session.userId } });
+  await prisma.client.deleteMany({ where: { id, userId: session.businessId } });
   revalidatePath("/dashboard/clients");
   redirect("/dashboard/clients");
 }

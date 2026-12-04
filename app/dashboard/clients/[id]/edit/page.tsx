@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireSession } from "@/lib/auth";
+import { requireOwnerSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { updateClientAction } from "@/app/actions/clients";
 import { ClientForm } from "@/components/ClientForm";
 
 export default async function EditClientPage(props: PageProps<"/dashboard/clients/[id]/edit">) {
   const { id } = await props.params;
-  const session = await requireSession();
+  const session = await requireOwnerSession();
 
-  const client = await prisma.client.findFirst({ where: { id, userId: session.userId } });
+  const client = await prisma.client.findFirst({ where: { id, userId: session.businessId } });
   if (!client) notFound();
 
   return (

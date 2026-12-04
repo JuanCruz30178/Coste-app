@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireSession } from "@/lib/auth";
+import { requireOwnerSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { deleteClientAction } from "@/app/actions/clients";
@@ -8,10 +8,10 @@ import { SummaryCard } from "@/components/SummaryCard";
 
 export default async function ClientDetailPage(props: PageProps<"/dashboard/clients/[id]">) {
   const { id } = await props.params;
-  const session = await requireSession();
+  const session = await requireOwnerSession();
 
   const client = await prisma.client.findFirst({
-    where: { id, userId: session.userId },
+    where: { id, userId: session.businessId },
     include: { sales: { include: { product: true }, orderBy: { createdAt: "desc" } } },
   });
   if (!client) notFound();

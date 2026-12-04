@@ -6,8 +6,12 @@ import { getOpenSession } from "@/lib/cash";
 export type TicketLineInput = { description: string; quantity: number; unitPrice: number; note?: string };
 export type TicketResult = { ok: true; ticketId: string; number: number } | { ok: false; error: string };
 
-/** Creates a manually-typed ticket (no product search required): one row per item the customer took. */
-export async function createTicket(userId: string, lines: TicketLineInput[]): Promise<TicketResult> {
+/** Creates a manually-typed order (no product search required): one row per item the customer took. */
+export async function createTicket(
+  userId: string,
+  lines: TicketLineInput[],
+  createdByName?: string,
+): Promise<TicketResult> {
   const cleanLines = lines
     .map((l) => ({ ...l, description: l.description.trim() }))
     .filter((l) => l.description);
@@ -33,7 +37,7 @@ export async function createTicket(userId: string, lines: TicketLineInput[]): Pr
     const number = (last?.number ?? 0) + 1;
 
     const created = await tx.ticket.create({
-      data: { userId, number, total, cashSessionId: openSession?.id ?? null },
+      data: { userId, number, total, cashSessionId: openSession?.id ?? null, createdByName: createdByName?.trim() || null },
     });
 
     for (let i = 0; i < cleanLines.length; i++) {

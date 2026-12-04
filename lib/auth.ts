@@ -27,6 +27,8 @@ export type SessionPayload = {
   userId: string;
   email: string;
   name: string;
+  role: "owner" | "employee";
+  businessId: string;
 };
 
 export async function createSessionToken(payload: SessionPayload) {
@@ -62,6 +64,8 @@ export async function readSessionFromToken(token: string): Promise<SessionPayloa
       userId: payload.userId,
       email: payload.email,
       name: typeof payload.name === "string" ? payload.name : "",
+      role: payload.role === "employee" ? "employee" : "owner",
+      businessId: typeof payload.businessId === "string" ? payload.businessId : payload.userId,
     };
   } catch {
     return null;
@@ -79,6 +83,15 @@ export async function requireSession(): Promise<SessionPayload> {
   const session = await getSession();
   if (!session) {
     redirect("/login");
+  }
+  return session;
+}
+
+/** For owner-only areas (Caja, Clientes, Estadísticas, Mis listas, etc). Employees get sent to their own panel. */
+export async function requireOwnerSession(): Promise<SessionPayload> {
+  const session = await requireSession();
+  if (session.role === "employee") {
+    redirect("/empleados");
   }
   return session;
 }

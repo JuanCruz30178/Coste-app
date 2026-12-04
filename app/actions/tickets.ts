@@ -19,9 +19,14 @@ export async function createTicketAction(_prevState: TicketFormState, formData: 
     .map((description, i) => ({ description, quantity: quantities[i], unitPrice: prices[i], note: notes[i] }))
     .filter((l) => l.description.trim() !== "");
 
-  const result = await createTicket(session.userId, lines);
+  const result = await createTicket(session.businessId, lines, session.name);
   if (!result.ok) return { error: result.error };
 
   revalidatePath("/dashboard/tickets");
+  revalidatePath("/empleados/crear-orden");
+
+  if (session.role === "employee") {
+    redirect(`/empleados/crear-orden?guardado=${result.number}`);
+  }
   redirect(`/dashboard/tickets/${result.ticketId}`);
 }

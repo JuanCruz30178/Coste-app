@@ -1,4 +1,4 @@
-import { requireSession } from "@/lib/auth";
+import { requireOwnerSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getOpenSession, summarizeSession } from "@/lib/cash";
 import { formatCurrency, formatDate } from "@/lib/format";
@@ -8,11 +8,11 @@ import { AddMovementForm } from "@/components/AddMovementForm";
 import { CloseCashForm } from "@/components/CloseCashForm";
 
 export default async function CajaPage() {
-  const session = await requireSession();
-  const openSession = await getOpenSession(session.userId);
+  const session = await requireOwnerSession();
+  const openSession = await getOpenSession(session.businessId);
 
   const closedSessionsRaw = await prisma.cashSession.findMany({
-    where: { userId: session.userId, status: "closed" },
+    where: { userId: session.businessId, status: "closed" },
     orderBy: { closedAt: "desc" },
     take: 10,
   });

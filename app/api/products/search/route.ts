@@ -20,7 +20,7 @@ function serialize(product: {
 
 export async function GET(request: NextRequest) {
   const session = await getSession();
-  if (!session) {
+  if (!session || session.role !== "owner") {
     return NextResponse.json({ ok: false, error: "No autenticado." }, { status: 401 });
   }
 
@@ -29,12 +29,12 @@ export async function GET(request: NextRequest) {
   const q = searchParams.get("q")?.trim();
 
   if (barcode) {
-    const product = await findProductByBarcode(session.userId, barcode);
+    const product = await findProductByBarcode(session.businessId, barcode);
     return NextResponse.json({ ok: true, products: product ? [serialize(product)] : [] });
   }
 
   if (q) {
-    const products = await searchProducts(session.userId, q);
+    const products = await searchProducts(session.businessId, q);
     return NextResponse.json({ ok: true, products: products.map(serialize) });
   }
 

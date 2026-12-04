@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { requireSession } from "@/lib/auth";
+import { requireOwnerSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { formatCurrency } from "@/lib/format";
 import { primaryButtonClass } from "@/lib/ui";
 import { SummaryCard } from "@/components/SummaryCard";
 
 export default async function StockPage() {
-  const session = await requireSession();
+  const session = await requireOwnerSession();
 
   const products = await prisma.product.findMany({
-    where: { userId: session.userId },
+    where: { userId: session.businessId },
     orderBy: { name: "asc" },
   });
 

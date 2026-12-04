@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireSession } from "@/lib/auth";
+import { requireOwnerSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { summarizeSession } from "@/lib/cash";
 import { findPriceAnomalies } from "@/lib/tickets";
@@ -10,9 +10,9 @@ import { primaryButtonClass } from "@/lib/ui";
 
 export default async function ClosedSessionPage(props: PageProps<"/dashboard/caja/closed/[id]">) {
   const { id } = await props.params;
-  const session = await requireSession();
+  const session = await requireOwnerSession();
 
-  const cashSession = await prisma.cashSession.findFirst({ where: { id, userId: session.userId } });
+  const cashSession = await prisma.cashSession.findFirst({ where: { id, userId: session.businessId } });
   if (!cashSession) notFound();
 
   const summary = await summarizeSession(cashSession.id);
@@ -65,7 +65,7 @@ export default async function ClosedSessionPage(props: PageProps<"/dashboard/caj
           )}
           {explained.length > 0 && (
             <div className="mt-6">
-              <p className="text-sm font-medium text-ink-2">Aclarado por quien cargó el ticket</p>
+              <p className="text-sm font-medium text-ink-2">Aclarado por quien cargó la orden</p>
               <AnomalyTable anomalies={explained} />
             </div>
           )}
@@ -89,7 +89,7 @@ function AnomalyTable({
       <table className="w-full text-left text-sm">
         <thead className="bg-paper-2 text-xs uppercase tracking-wide text-ink-3">
           <tr>
-            <th className="px-5 py-3 font-medium">Ticket</th>
+            <th className="px-5 py-3 font-medium">Orden</th>
             <th className="px-5 py-3 font-medium">Producto</th>
             <th className="px-5 py-3 text-right font-medium">Precio cargado</th>
             <th className="px-5 py-3 text-right font-medium">Precio de lista</th>

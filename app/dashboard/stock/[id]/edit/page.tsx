@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireSession } from "@/lib/auth";
+import { requireOwnerSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { ProductForm } from "@/components/ProductForm";
 
 export default async function EditProductPage(props: PageProps<"/dashboard/stock/[id]/edit">) {
   const { id } = await props.params;
-  const session = await requireSession();
+  const session = await requireOwnerSession();
 
-  const product = await prisma.product.findFirst({ where: { id, userId: session.userId } });
+  const product = await prisma.product.findFirst({ where: { id, userId: session.businessId } });
   if (!product) notFound();
 
   return (

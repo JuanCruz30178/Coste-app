@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { requireSession } from "@/lib/auth";
+import { requireOwnerSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { formatCurrency, formatDate, formatPercent } from "@/lib/format";
 import { primaryButtonClass } from "@/lib/ui";
 import { SummaryCard } from "@/components/SummaryCard";
 
 export default async function DashboardPage() {
-  const session = await requireSession();
+  const session = await requireOwnerSession();
 
   const lists = await prisma.priceList.findMany({
-    where: { userId: session.userId },
+    where: { userId: session.businessId },
     orderBy: { createdAt: "desc" },
   });
 

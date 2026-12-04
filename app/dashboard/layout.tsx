@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { requireSession } from "@/lib/auth";
+import { requireOwnerSession } from "@/lib/auth";
 import { logoutAction } from "@/app/actions/auth";
 
 export default async function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
-  const session = await requireSession();
+  const session = await requireOwnerSession();
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -17,7 +17,10 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
               Venta rápida
             </Link>
             <Link href="/dashboard/tickets" className="font-medium text-brand hover:text-brand-2">
-              Tickets
+              Órdenes
+            </Link>
+            <Link href="/dashboard/pedidos" className="text-ink-2 hover:text-ink">
+              Pedidos
             </Link>
             <Link href="/dashboard/stock" className="text-ink-2 hover:text-ink">
               Inventario
@@ -36,6 +39,9 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
             </Link>
             <Link href="/dashboard/upload" className="text-ink-2 hover:text-ink">
               Subir lista
+            </Link>
+            <Link href="/dashboard/empleados" className="text-ink-2 hover:text-ink">
+              Empleados
             </Link>
             <span className="hidden text-ink-3 sm:inline">{session.name || session.email}</span>
             <form action={logoutAction}>

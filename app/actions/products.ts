@@ -3,12 +3,12 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
-import { requireSession } from "@/lib/auth";
+import { requireOwnerSession } from "@/lib/auth";
 
 export type ProductFormState = { error?: string } | null;
 
 export async function updateProductAction(_prevState: ProductFormState, formData: FormData): Promise<ProductFormState> {
-  const session = await requireSession();
+  const session = await requireOwnerSession();
   const id = String(formData.get("id") ?? "");
   const name = String(formData.get("name") ?? "").trim();
   const barcode = String(formData.get("barcode") ?? "").trim();
@@ -17,13 +17,13 @@ export async function updateProductAction(_prevState: ProductFormState, formData
 
   if (barcode) {
     const conflict = await prisma.product.findFirst({
-      where: { userId: session.userId, barcode, NOT: { id } },
+      where: { userId: session.businessId, barcode, NOT: { id } },
     });
     if (conflict) return { error: `Ese código de barras ya está asignado a "${conflict.name}".` };
   }
 
   const result = await prisma.product.updateMany({
-    where: { id, userId: session.userId },
+    where: { id, userId: session.businessId },
     data: { name, barcode: barcode || null },
   });
   if (result.count === 0) return { error: "Producto no encontrado." };

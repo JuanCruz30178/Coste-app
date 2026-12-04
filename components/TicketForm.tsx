@@ -97,7 +97,7 @@ export function TicketForm() {
       {state?.error && <p className="text-sm text-loss">{state.error}</p>}
 
       <button type="submit" disabled={pending} className={`${primaryButtonClass} w-auto px-6`}>
-        {pending ? "Guardando…" : "Guardar ticket"}
+        {pending ? "Guardando…" : "Guardar orden"}
       </button>
     </form>
   );

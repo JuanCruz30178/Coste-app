@@ -1,4 +1,4 @@
-import { requireSession } from "@/lib/auth";
+import { requireOwnerSession } from "@/lib/auth";
 import { getDailySales, getMonthlySales, getTopProducts, getPeriodTotals } from "@/lib/stats";
 import { formatCurrency } from "@/lib/format";
 import { SummaryCard } from "@/components/SummaryCard";
@@ -6,13 +6,13 @@ import { ColumnChart } from "@/components/charts/ColumnChart";
 import { RankedBars } from "@/components/charts/RankedBars";
 
 export default async function StatsPage() {
-  const session = await requireSession();
+  const session = await requireOwnerSession();
 
   const [totals, daily, monthly, topProducts] = await Promise.all([
-    getPeriodTotals(session.userId, 30),
-    getDailySales(session.userId, 14),
-    getMonthlySales(session.userId, 6),
-    getTopProducts(session.userId, 5),
+    getPeriodTotals(session.businessId, 30),
+    getDailySales(session.businessId, 14),
+    getMonthlySales(session.businessId, 6),
+    getTopProducts(session.businessId, 5),
   ]);
 
   const hasAnySales = daily.some((p) => p.revenue > 0) || monthly.some((p) => p.revenue > 0);

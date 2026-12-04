@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { requireSession } from "@/lib/auth";
+import { requireOwnerSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { primaryButtonClass } from "@/lib/ui";
 
 export default async function ClientsPage() {
-  const session = await requireSession();
+  const session = await requireOwnerSession();
 
   const clients = await prisma.client.findMany({
-    where: { userId: session.userId },
+    where: { userId: session.businessId },
     orderBy: { name: "asc" },
     include: { sales: true },
   });
