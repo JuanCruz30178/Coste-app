@@ -8,16 +8,33 @@ export function SellForm({
   productId,
   currentStock,
   suggestedPrice,
+  clients = [],
 }: {
   productId: string;
   currentStock: number;
   suggestedPrice: number;
+  clients?: { id: string; name: string }[];
 }) {
   const [state, action, pending] = useActionState<SaleState, FormData>(registerSaleAction, null);
 
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="productId" value={productId} />
+      {clients.length > 0 && (
+        <div>
+          <label htmlFor="clientId" className={labelClass}>
+            Cliente (opcional)
+          </label>
+          <select id="clientId" name="clientId" defaultValue="" className={inputClass}>
+            <option value="">Sin cliente</option>
+            {clients.map((client) => (
+              <option key={client.id} value={client.id}>
+                {client.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       <div>
         <label htmlFor="quantity" className={labelClass}>
           Cantidad vendida

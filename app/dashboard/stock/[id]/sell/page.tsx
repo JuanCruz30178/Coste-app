@@ -9,7 +9,10 @@ export default async function SellProductPage(props: PageProps<"/dashboard/stock
   const { id } = await props.params;
   const session = await requireSession();
 
-  const product = await prisma.product.findFirst({ where: { id, userId: session.userId } });
+  const [product, clients] = await Promise.all([
+    prisma.product.findFirst({ where: { id, userId: session.userId } }),
+    prisma.client.findMany({ where: { userId: session.userId }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+  ]);
   if (!product) notFound();
 
   return (
@@ -26,6 +29,7 @@ export default async function SellProductPage(props: PageProps<"/dashboard/stock
           productId={product.id}
           currentStock={product.currentStock.toNumber()}
           suggestedPrice={product.lastUnitPrice.toNumber()}
+          clients={clients}
         />
       </div>
     </div>

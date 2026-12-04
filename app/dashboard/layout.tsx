@@ -19,6 +19,9 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
             <Link href="/dashboard/stock" className="text-ink-2 hover:text-ink">
               Inventario
             </Link>
+            <Link href="/dashboard/clients" className="text-ink-2 hover:text-ink">
+              Clientes
+            </Link>
             <Link href="/dashboard/upload" className="text-ink-2 hover:text-ink">
               Subir lista
             </Link>

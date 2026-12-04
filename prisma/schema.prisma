@@ -20,6 +20,7 @@ model User {
   products      Product[]
   stockReceipts StockReceipt[]
   sales         Sale[]
+  clients       Client[]
 }
 
 model PriceList {
@@ -114,6 +115,8 @@ model Sale {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   productId String
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  clientId  String?
+  client    Client?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
   quantity  Decimal  @db.Decimal(12, 2)
   unitCost  Decimal  @db.Decimal(14, 2)
   unitPrice Decimal  @db.Decimal(14, 2)
@@ -122,4 +125,19 @@ model Sale {
 
   @@index([userId, createdAt])
   @@index([productId])
+  @@index([clientId])
+}
+
+model Client {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  phone     String?
+  email     String?
+  notes     String?
+  createdAt DateTime @default(now())
+  sales     Sale[]
+
+  @@index([userId, name])
 }

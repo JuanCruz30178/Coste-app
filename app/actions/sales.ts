@@ -10,6 +10,7 @@ export type SaleState = { error?: string } | null;
 export async function registerSaleAction(_prevState: SaleState, formData: FormData): Promise<SaleState> {
   const session = await requireSession();
   const productId = String(formData.get("productId") ?? "");
+  const clientId = String(formData.get("clientId") ?? "") || null;
   const quantity = Number(formData.get("quantity"));
   const unitPrice = Number(formData.get("unitPrice"));
 
@@ -18,7 +19,7 @@ export async function registerSaleAction(_prevState: SaleState, formData: FormDa
     return { error: "Ingresá cantidad y precio válidos." };
   }
 
-  const result = await registerSale(session.userId, productId, quantity, unitPrice);
+  const result = await registerSale(session.userId, productId, quantity, unitPrice, clientId);
   if (!result.ok) return { error: result.error };
 
   revalidatePath("/dashboard/stock");

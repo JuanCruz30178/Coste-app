@@ -61,12 +61,18 @@ export async function registerSale(
   productId: string,
   quantity: number,
   unitPrice: number,
+  clientId?: string | null,
 ): Promise<SaleResult> {
   if (quantity <= 0) return { ok: false, error: "La cantidad debe ser mayor a cero." };
   if (unitPrice < 0) return { ok: false, error: "El precio no puede ser negativo." };
 
   const product = await prisma.product.findFirst({ where: { id: productId, userId } });
   if (!product) return { ok: false, error: "Producto no encontrado." };
+
+  if (clientId) {
+    const client = await prisma.client.findFirst({ where: { id: clientId, userId } });
+    if (!client) return { ok: false, error: "Cliente no encontrado." };
+  }
 
   const currentStock = product.currentStock.toNumber();
   if (quantity > currentStock) {
@@ -80,7 +86,7 @@ export async function registerSale(
 
   await prisma.$transaction([
     prisma.sale.create({
-      data: { userId, productId, quantity, unitCost, unitPrice, profit },
+      data: { userId, productId, clientId: clientId || null, quantity, unitCost, unitPrice, profit },
     }),
     prisma.product.update({
       where: { id: productId },
