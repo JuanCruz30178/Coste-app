@@ -31,7 +31,7 @@ const BENEFITS = [
 export default function Home() {
   return (
     <div className="flex flex-col flex-1">
-      <header className="relative border-b border-line-soft">
+      <header className="relative z-10 border-b border-line-soft">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
           <span className="font-display text-xl text-ink">
             Coste<span className="gradient-text">App</span>
@@ -48,7 +48,8 @@ export default function Home() {
       </header>
 
       <main className="flex-1">
-        <section className="gradient-mesh overflow-hidden">
+        <div className="gradient-mesh relative overflow-hidden">
+        <section className="relative">
           <div className="relative mx-auto max-w-3xl px-6 pb-16 pt-16 text-center sm:pt-24">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3.5 py-1.5 text-xs font-semibold text-brand-2">
               ● Para pymes y comercios
@@ -80,7 +81,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="como-funciona" className="border-t border-line-soft bg-paper-2 py-20">
+        <section id="como-funciona" className="relative py-20">
           <div className="mx-auto max-w-5xl px-6">
             <h2 className="font-display text-center text-3xl text-ink">Cómo funciona</h2>
             <div className="mt-12 grid gap-6 sm:grid-cols-3">
@@ -102,7 +103,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="py-20">
+        <section className="relative py-20">
           <div className="mx-auto max-w-5xl px-6">
             <div className="grid items-center gap-10 sm:grid-cols-2">
               <div>
@@ -136,6 +137,7 @@ export default function Home() {
             </div>
           </div>
         </section>
+        </div>
 
         <section className="border-t border-line-soft bg-gradient-to-r from-violet to-brand py-16 text-center">
           <div className="mx-auto max-w-2xl px-6">
