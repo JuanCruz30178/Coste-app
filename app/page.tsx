@@ -55,7 +55,7 @@ export default function Home() {
               ● Para pymes y comercios
             </span>
             <h1 className="font-display mt-5 text-4xl leading-tight text-ink sm:text-5xl">
-              Sabé cuánto ganás, lista por lista.
+              Controlá cuánto ganás, lista por lista.
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-lg text-ink-2">
               CosteApp lee tus listas de precios y calcula tu costo, tu ganancia y tu margen automáticamente —
