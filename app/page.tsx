@@ -9,7 +9,7 @@ const STEPS = [
   },
   {
     n: "02",
-    title: "Costea calcula todo",
+    title: "CosteApp calcula todo",
     body: "Identificamos el producto, el costo y el precio de venta de cada fila y calculamos el margen al instante.",
   },
   {
@@ -24,7 +24,7 @@ export default function Home() {
     <div className="flex flex-col flex-1">
       <header className="border-b border-line-soft">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
-          <span className="font-display text-xl text-ink">Costea</span>
+          <span className="font-display text-xl text-ink">CosteApp</span>
           <nav className="flex items-center gap-4 text-sm">
             <Link href="/login" className="text-ink-2 hover:text-ink">
               Ingresar
@@ -42,7 +42,7 @@ export default function Home() {
             Sabé cuánto ganás, lista por lista.
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-lg text-ink-2">
-            Costea lee tus listas de precios y calcula tu costo, tu ganancia y tu margen automáticamente — para
+            CosteApp lee tus listas de precios y calcula tu costo, tu ganancia y tu margen automáticamente — para
             que dejes de armar planillas a mano, vendas lo que vendas.
           </p>
           <div className="mt-8 flex items-center justify-center gap-4">
@@ -77,7 +77,7 @@ export default function Home() {
                 <h2 className="font-display text-3xl text-ink">Para empresas chicas y grandes</h2>
                 <p className="mt-4 text-ink-2">
                   Si tenés que revisar decenas de archivos con distintos productos y precios para saber si un
-                  pedido conviene, Costea te ahorra ese trabajo manual desde el primer archivo que subas.
+                  pedido conviene, CosteApp te ahorra ese trabajo manual desde el primer archivo que subas.
                 </p>
                 <ul className="mt-6 space-y-3 text-sm text-ink-2">
                   <li className="flex gap-2">
@@ -119,7 +119,7 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-line-soft py-8 text-center text-sm text-ink-3">
-        © {new Date().getFullYear()} Costea
+        © {new Date().getFullYear()} CosteApp
       </footer>
     </div>
   );

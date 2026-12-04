@@ -10,7 +10,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-4">
           <Link href="/dashboard" className="font-display text-xl text-ink">
-            Costea
+            CosteApp
           </Link>
           <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
             <Link href="/dashboard/venta-rapida" className="font-medium text-brand hover:text-brand-2">

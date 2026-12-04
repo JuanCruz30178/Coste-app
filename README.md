@@ -1,6 +1,6 @@
-# Costea
+# CosteApp
 
-Costea lee listas de precios en Excel, CSV o PDF y calcula automáticamente el costo, la ganancia y el margen por producto y por lista.
+CosteApp lee listas de precios en Excel, CSV o PDF y calcula automáticamente el costo, la ganancia y el margen por producto y por lista.
 
 ## Stack
 

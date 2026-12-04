@@ -14,9 +14,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Costea — Calculá tu margen real",
+  title: "CosteApp — Calculá tu margen real",
   description:
-    "Subí tus listas de precios y Costea calcula automáticamente tu costo, tu ganancia y tu margen por producto.",
+    "Subí tus listas de precios y CosteApp calcula automáticamente tu costo, tu ganancia y tu margen por producto.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
