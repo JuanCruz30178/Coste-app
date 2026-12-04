@@ -9,10 +9,27 @@ import { primaryButtonClass } from "@/lib/ui";
 type FileStatus = {
   state: "pending" | "uploading" | "done" | "error";
   message?: string;
-  priceListId?: string;
 };
 
-export function UploadForm() {
+type UploadResult = { ok: true; itemCount: number; [key: string]: unknown } | { ok: false; error: string };
+
+function describeSuccess(mode: "priceList" | "stock", data: UploadResult): string {
+  if (!data.ok) return "";
+  if (mode === "stock") return `${data.itemCount} producto(s) sumados al stock`;
+  return `${data.itemCount} producto(s) · ganancia ${formatCurrency(Number(data.totalProfit ?? 0))}`;
+}
+
+export function UploadForm({
+  mode = "priceList",
+  endpoint = "/api/upload",
+  resultsHref = "/dashboard",
+  resultsLabel = "Ver resultados en el panel",
+}: {
+  mode?: "priceList" | "stock";
+  endpoint?: string;
+  resultsHref?: string;
+  resultsLabel?: string;
+}) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
@@ -35,16 +52,12 @@ export function UploadForm() {
       try {
         const body = new FormData();
         body.append("file", file);
-        const res = await fetch("/api/upload", { method: "POST", body });
-        const data = await res.json();
+        const res = await fetch(endpoint, { method: "POST", body });
+        const data: UploadResult = await res.json();
         if (data.ok) {
           setStatuses((prev) => ({
             ...prev,
-            [file.name]: {
-              state: "done",
-              message: `${data.itemCount} producto(s) · ganancia ${formatCurrency(data.totalProfit)}`,
-              priceListId: data.priceListId,
-            },
+            [file.name]: { state: "done", message: describeSuccess(mode, data) },
           }));
         } else {
           setStatuses((prev) => ({
@@ -105,8 +118,8 @@ export function UploadForm() {
           {running ? "Procesando…" : `Subir y calcular ${files.length > 0 ? `(${files.length})` : ""}`}
         </button>
       ) : (
-        <Link href="/dashboard" className={`${primaryButtonClass} block text-center`}>
-          Ver resultados en el panel
+        <Link href={resultsHref} className={`${primaryButtonClass} block text-center`}>
+          {resultsLabel}
         </Link>
       )}
     </form>
