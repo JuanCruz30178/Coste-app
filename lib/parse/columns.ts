@@ -7,7 +7,7 @@ function normalize(s: string): string {
     .replace(/\s+/g, " ");
 }
 
-const ALIASES: Record<"name" | "cost" | "price" | "quantity", string[]> = {
+const ALIASES: Record<"name" | "cost" | "price" | "quantity" | "barcode", string[]> = {
   name: ["producto", "descripcion", "item", "nombre", "articulo", "detalle", "concepto", "product", "description"],
   cost: [
     "costo",
@@ -33,6 +33,7 @@ const ALIASES: Record<"name" | "cost" | "price" | "quantity", string[]> = {
     "unit price",
   ],
   quantity: ["cantidad", "cant", "qty", "unidades", "quantity"],
+  barcode: ["codigo de barras", "codigo barras", "cod barras", "ean", "sku", "barcode", "codigo"],
 };
 
 export type ColumnMap = {
@@ -40,12 +41,13 @@ export type ColumnMap = {
   cost: number | null;
   price: number | null;
   quantity: number | null;
+  barcode: number | null;
 };
 
-/** Given a header row, find the best-matching column index for name/cost/price/quantity. */
+/** Given a header row, find the best-matching column index for name/cost/price/quantity/barcode. */
 export function mapColumns(headers: string[]): ColumnMap {
   const normalized = headers.map(normalize);
-  const map: ColumnMap = { name: null, cost: null, price: null, quantity: null };
+  const map: ColumnMap = { name: null, cost: null, price: null, quantity: null, barcode: null };
 
   (Object.keys(ALIASES) as Array<keyof typeof ALIASES>).forEach((key) => {
     const aliases = ALIASES[key];

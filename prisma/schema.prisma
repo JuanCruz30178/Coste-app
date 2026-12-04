@@ -65,6 +65,7 @@ model Product {
   user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   name             String
   normalizedName   String
+  barcode          String?
   currentStock     Decimal            @default(0) @db.Decimal(14, 2)
   totalReceived    Decimal            @default(0) @db.Decimal(14, 2)
   totalSold        Decimal            @default(0) @db.Decimal(14, 2)
@@ -78,6 +79,7 @@ model Product {
   sales            Sale[]
 
   @@unique([userId, normalizedName])
+  @@unique([userId, barcode])
 }
 
 model StockReceipt {

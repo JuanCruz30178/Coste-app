@@ -36,7 +36,14 @@ export function parseGrid(grid: string[][]): ParseOutcome {
       continue;
     }
 
-    parsed.push({ productName: name, quantity, unitCost: cost, unitPrice: price });
+    const barcodeRaw = columns.barcode !== null ? String(row[columns.barcode] ?? "").trim() : "";
+    parsed.push({
+      productName: name,
+      quantity,
+      unitCost: cost,
+      unitPrice: price,
+      barcode: barcodeRaw || undefined,
+    });
   }
 
   if (parsed.length === 0) {

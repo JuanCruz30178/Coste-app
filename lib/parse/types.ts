@@ -3,6 +3,7 @@ export type ParsedRow = {
   quantity: number;
   unitCost: number;
   unitPrice: number;
+  barcode?: string;
 };
 
 export type ParseOutcome =

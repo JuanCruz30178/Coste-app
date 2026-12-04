@@ -75,13 +75,18 @@ export default async function StockPage() {
                     {formatCurrency(profit)}
                   </td>
                   <td className="px-5 py-3 text-right">
-                    {stock > 0 ? (
-                      <Link href={`/dashboard/stock/${product.id}/sell`} className="text-brand hover:underline">
-                        Registrar venta
+                    <div className="flex justify-end gap-3">
+                      {stock > 0 ? (
+                        <Link href={`/dashboard/stock/${product.id}/sell`} className="text-brand hover:underline">
+                          Registrar venta
+                        </Link>
+                      ) : (
+                        <span className="text-ink-3">Sin stock</span>
+                      )}
+                      <Link href={`/dashboard/stock/${product.id}/edit`} className="text-ink-3 hover:text-ink hover:underline">
+                        Editar
                       </Link>
-                    ) : (
-                      <span className="text-ink-3">Sin stock</span>
-                    )}
+                    </div>
                   </td>
                 </tr>
               );

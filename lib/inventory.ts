@@ -5,14 +5,24 @@ import { roundMoney } from "@/lib/parse/number";
 import type { ParsedRow } from "@/lib/parse/types";
 
 /** Finds or creates the user's Product for a given name, inside an existing transaction. */
-async function findOrCreateProduct(tx: Prisma.TransactionClient, userId: string, name: string) {
+async function findOrCreateProduct(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  name: string,
+  barcode?: string,
+) {
   const normalizedName = normalizeName(name);
   const existing = await tx.product.findUnique({
     where: { userId_normalizedName: { userId, normalizedName } },
   });
-  if (existing) return existing;
+  if (existing) {
+    if (barcode && !existing.barcode) {
+      return tx.product.update({ where: { id: existing.id }, data: { barcode } });
+    }
+    return existing;
+  }
   return tx.product.create({
-    data: { userId, name: name.trim(), normalizedName },
+    data: { userId, name: name.trim(), normalizedName, barcode: barcode || null },
   });
 }
 
@@ -25,7 +35,7 @@ export async function applyStockReceipt(userId: string, fileName: string, source
 
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i];
-      const product = await findOrCreateProduct(tx, userId, row.productName);
+      const product = await findOrCreateProduct(tx, userId, row.productName, row.barcode);
 
       await tx.product.update({
         where: { id: product.id },
@@ -50,6 +60,20 @@ export async function applyStockReceipt(userId: string, fileName: string, source
     }
 
     return receipt;
+  });
+}
+
+export async function findProductByBarcode(userId: string, barcode: string) {
+  return prisma.product.findFirst({ where: { userId, barcode } });
+}
+
+export async function searchProducts(userId: string, query: string, limit = 8) {
+  const normalized = normalizeName(query);
+  if (!normalized) return [];
+  return prisma.product.findMany({
+    where: { userId, normalizedName: { contains: normalized } },
+    orderBy: { name: "asc" },
+    take: limit,
   });
 }
 
@@ -99,5 +123,78 @@ export async function registerSale(
     }),
   ]);
 
+  return { ok: true };
+}
+
+export type QuickSaleLine = { productId: string; quantity: number; unitPrice: number };
+
+/** Registers several sale lines (a cart) as one atomic operation: all succeed or none do. */
+export async function registerQuickSale(
+  userId: string,
+  clientId: string | null,
+  lines: QuickSaleLine[],
+): Promise<SaleResult> {
+  if (lines.length === 0) return { ok: false, error: "El carrito está vacío." };
+
+  for (const line of lines) {
+    if (line.quantity <= 0) return { ok: false, error: "Las cantidades deben ser mayores a cero." };
+    if (line.unitPrice < 0) return { ok: false, error: "Los precios no pueden ser negativos." };
+  }
+
+  if (clientId) {
+    const client = await prisma.client.findFirst({ where: { id: clientId, userId } });
+    if (!client) return { ok: false, error: "Cliente no encontrado." };
+  }
+
+  const productIds = [...new Set(lines.map((l) => l.productId))];
+  const products = await prisma.product.findMany({ where: { id: { in: productIds }, userId } });
+  const productMap = new Map(products.map((p) => [p.id, p]));
+
+  const requestedByProduct = new Map<string, number>();
+  for (const line of lines) {
+    requestedByProduct.set(line.productId, (requestedByProduct.get(line.productId) ?? 0) + line.quantity);
+  }
+
+  for (const [productId, requested] of requestedByProduct) {
+    const product = productMap.get(productId);
+    if (!product) return { ok: false, error: "Uno de los productos no existe." };
+    const stock = product.currentStock.toNumber();
+    if (requested > stock) {
+      return { ok: false, error: `No hay suficiente stock de "${product.name}" (quedan ${stock}).` };
+    }
+  }
+
+  const operations = lines.flatMap((line) => {
+    const product = productMap.get(line.productId)!;
+    const unitCost = product.lastUnitCost.toNumber();
+    const revenue = roundMoney(line.unitPrice * line.quantity);
+    const cost = roundMoney(unitCost * line.quantity);
+    const profit = roundMoney(revenue - cost);
+
+    return [
+      prisma.sale.create({
+        data: {
+          userId,
+          productId: line.productId,
+          clientId,
+          quantity: line.quantity,
+          unitCost,
+          unitPrice: line.unitPrice,
+          profit,
+        },
+      }),
+      prisma.product.update({
+        where: { id: line.productId },
+        data: {
+          currentStock: { decrement: line.quantity },
+          totalSold: { increment: line.quantity },
+          totalSaleRevenue: { increment: revenue },
+          totalSaleCost: { increment: cost },
+        },
+      }),
+    ];
+  });
+
+  await prisma.$transaction(operations);
   return { ok: true };
 }
