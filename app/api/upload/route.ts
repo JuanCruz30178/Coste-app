@@ -4,7 +4,9 @@ import { parseFile, detectFormat } from "@/lib/parse";
 import { computeLineItems, computeTotals } from "@/lib/margins";
 import { prisma } from "@/lib/db";
 
-const MAX_FILE_BYTES = 15 * 1024 * 1024;
+// Vercel's serverless functions reject request bodies over ~4.5 MB before this code
+// ever runs, so we keep our own limit under that to give a clear message instead.
+const MAX_FILE_BYTES = 4 * 1024 * 1024;
 
 export async function POST(request: NextRequest) {
   const session = await getSession();
@@ -23,7 +25,7 @@ export async function POST(request: NextRequest) {
   }
   if (file.size > MAX_FILE_BYTES) {
     return NextResponse.json(
-      { ok: false, error: "El archivo supera el tamaño máximo permitido (15 MB)." },
+      { ok: false, error: "El archivo supera el tamaño máximo permitido (4 MB)." },
       { status: 400 },
     );
   }
