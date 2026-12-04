@@ -24,7 +24,9 @@ export async function POST(request: NextRequest) {
 
   let buffer: Buffer;
   try {
-    const fileRes = await fetch(blobUrl);
+    const fileRes = await fetch(blobUrl, {
+      headers: { Authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}` },
+    });
     if (!fileRes.ok) throw new Error(`status ${fileRes.status}`);
     buffer = Buffer.from(await fileRes.arrayBuffer());
   } catch {
