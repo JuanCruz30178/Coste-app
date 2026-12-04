@@ -46,22 +46,31 @@ export async function POST(request: NextRequest) {
   }
 
   const format = detectFormat(fileName) ?? "desconocido";
-  const outcome = await parseFile(fileName, buffer);
 
-  if (!outcome.ok) {
-    const saved = await prisma.stockReceipt.create({
-      data: { userId: session.businessId, fileName, sourceFormat: format, status: "error", errorMessage: outcome.error },
+  try {
+    const outcome = await parseFile(fileName, buffer);
+
+    if (!outcome.ok) {
+      const saved = await prisma.stockReceipt.create({
+        data: { userId: session.businessId, fileName, sourceFormat: format, status: "error", errorMessage: outcome.error },
+      });
+      return NextResponse.json({ ok: false, stockReceiptId: saved.id, fileName, error: outcome.error });
+    }
+
+    const receipt = await applyStockReceipt(session.businessId, fileName, format, outcome.rows);
+
+    return NextResponse.json({
+      ok: true,
+      stockReceiptId: receipt.id,
+      fileName,
+      itemCount: outcome.rows.length,
+      warning: outcome.warning ?? null,
     });
-    return NextResponse.json({ ok: false, stockReceiptId: saved.id, fileName, error: outcome.error });
+  } catch (error) {
+    console.error("Error processing stock upload:", error);
+    return NextResponse.json(
+      { ok: false, error: `No se pudo procesar el archivo: ${error instanceof Error ? error.message : "error desconocido"}.` },
+      { status: 500 },
+    );
   }
-
-  const receipt = await applyStockReceipt(session.businessId, fileName, format, outcome.rows);
-
-  return NextResponse.json({
-    ok: true,
-    stockReceiptId: receipt.id,
-    fileName,
-    itemCount: outcome.rows.length,
-    warning: outcome.warning ?? null,
-  });
 }

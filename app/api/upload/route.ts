@@ -46,63 +46,72 @@ export async function POST(request: NextRequest) {
   }
 
   const format = detectFormat(fileName) ?? "desconocido";
-  const outcome = await parseFile(fileName, buffer);
 
-  if (!outcome.ok) {
+  try {
+    const outcome = await parseFile(fileName, buffer);
+
+    if (!outcome.ok) {
+      const saved = await prisma.priceList.create({
+        data: {
+          userId: session.businessId,
+          fileName,
+          sourceFormat: format,
+          status: "error",
+          errorMessage: outcome.error,
+        },
+      });
+      return NextResponse.json({
+        ok: false,
+        priceListId: saved.id,
+        fileName,
+        error: outcome.error,
+      });
+    }
+
+    const items = computeLineItems(outcome.rows);
+    const totals = computeTotals(items);
+
     const saved = await prisma.priceList.create({
       data: {
         userId: session.businessId,
         fileName,
         sourceFormat: format,
-        status: "error",
-        errorMessage: outcome.error,
+        status: "processed",
+        errorMessage: outcome.warning ?? null,
+        totalCost: totals.totalCost,
+        totalRevenue: totals.totalRevenue,
+        totalProfit: totals.totalProfit,
+        marginPercent: totals.marginPercent,
+        itemCount: totals.itemCount,
+        items: {
+          create: items.map((item) => ({
+            rowIndex: item.rowIndex,
+            productName: item.productName,
+            quantity: item.quantity,
+            unitCost: item.unitCost,
+            unitPrice: item.unitPrice,
+            lineCost: item.lineCost,
+            lineRevenue: item.lineRevenue,
+            lineProfit: item.lineProfit,
+            marginPercent: item.marginPercent,
+          })),
+        },
       },
     });
+
     return NextResponse.json({
-      ok: false,
+      ok: true,
       priceListId: saved.id,
       fileName,
-      error: outcome.error,
-    });
-  }
-
-  const items = computeLineItems(outcome.rows);
-  const totals = computeTotals(items);
-
-  const saved = await prisma.priceList.create({
-    data: {
-      userId: session.businessId,
-      fileName,
-      sourceFormat: format,
-      status: "processed",
-      errorMessage: outcome.warning ?? null,
-      totalCost: totals.totalCost,
-      totalRevenue: totals.totalRevenue,
-      totalProfit: totals.totalProfit,
-      marginPercent: totals.marginPercent,
       itemCount: totals.itemCount,
-      items: {
-        create: items.map((item) => ({
-          rowIndex: item.rowIndex,
-          productName: item.productName,
-          quantity: item.quantity,
-          unitCost: item.unitCost,
-          unitPrice: item.unitPrice,
-          lineCost: item.lineCost,
-          lineRevenue: item.lineRevenue,
-          lineProfit: item.lineProfit,
-          marginPercent: item.marginPercent,
-        })),
-      },
-    },
-  });
-
-  return NextResponse.json({
-    ok: true,
-    priceListId: saved.id,
-    fileName,
-    itemCount: totals.itemCount,
-    totalProfit: totals.totalProfit,
-    warning: outcome.warning ?? null,
-  });
+      totalProfit: totals.totalProfit,
+      warning: outcome.warning ?? null,
+    });
+  } catch (error) {
+    console.error("Error processing price list upload:", error);
+    return NextResponse.json(
+      { ok: false, error: `No se pudo procesar el archivo: ${error instanceof Error ? error.message : "error desconocido"}.` },
+      { status: 500 },
+    );
+  }
 }
