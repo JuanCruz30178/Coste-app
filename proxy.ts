@@ -10,7 +10,8 @@ export async function proxy(request: NextRequest) {
   const session = token ? await readSessionFromToken(token) : null;
 
   if (!session) {
-    const loginUrl = new URL("/login", request.url);
+    const loginPath = pathname.startsWith("/empleados") ? "/login/empleado" : "/login";
+    const loginUrl = new URL(loginPath, request.url);
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
   }

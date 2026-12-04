@@ -4,7 +4,14 @@ import { z } from "zod";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
-import { hashPassword, verifyPassword, setSessionCookie, clearSessionCookie, requireOwnerSession } from "@/lib/auth";
+import {
+  hashPassword,
+  verifyPassword,
+  setSessionCookie,
+  clearSessionCookie,
+  requireOwnerSession,
+  getSession,
+} from "@/lib/auth";
 
 export type AuthState = { error?: string } | null;
 
@@ -65,13 +72,22 @@ export async function loginAction(_prevState: AuthState, formData: FormData): Pr
   const role = user.role === "employee" ? "employee" : "owner";
   const businessId = role === "employee" ? user.ownerId! : user.id;
 
+  const expectedRole = formData.get("expectedRole");
+  if (expectedRole === "owner" && role === "employee") {
+    return { error: "Esta cuenta es de un empleado. Iniciá sesión como Empleado." };
+  }
+  if (expectedRole === "employee" && role === "owner") {
+    return { error: "Esta cuenta es de la empresa. Iniciá sesión como Empresa." };
+  }
+
   await setSessionCookie({ userId: user.id, email: user.email, name: user.name, role, businessId });
   redirect(role === "employee" ? "/empleados" : "/dashboard");
 }
 
 export async function logoutAction() {
+  const session = await getSession();
   await clearSessionCookie();
-  redirect("/login");
+  redirect(session?.role === "employee" ? "/login/empleado" : "/login");
 }
 
 const employeeSchema = z.object({

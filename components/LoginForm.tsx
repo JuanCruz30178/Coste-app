@@ -4,11 +4,12 @@ import { useActionState } from "react";
 import { loginAction, type AuthState } from "@/app/actions/auth";
 import { inputClass, labelClass, primaryButtonClass } from "@/lib/ui";
 
-export function LoginForm() {
+export function LoginForm({ expectedRole }: { expectedRole?: "owner" | "employee" }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(loginAction, null);
 
   return (
     <form action={action} className="space-y-4">
+      {expectedRole && <input type="hidden" name="expectedRole" value={expectedRole} />}
       <div>
         <label htmlFor="email" className={labelClass}>
           Email

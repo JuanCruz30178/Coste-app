@@ -5,7 +5,7 @@ import { LoginForm } from "@/components/LoginForm";
 export default function LoginPage() {
   return (
     <AuthCard
-      title="Ingresá a tu cuenta"
+      title="Ingresá como empresa"
       subtitle="Revisá el margen de tus listas de precios."
       footer={
         <>
@@ -15,8 +15,16 @@ export default function LoginPage() {
           </Link>
         </>
       }
+      secondaryFooter={
+        <>
+          ¿Sos empleado?{" "}
+          <Link href="/login/empleado" className="font-medium text-brand hover:underline">
+            Iniciá sesión acá
+          </Link>
+        </>
+      }
     >
-      <LoginForm />
+      <LoginForm expectedRole="owner" />
     </AuthCard>
   );
 }

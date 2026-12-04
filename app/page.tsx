@@ -40,6 +40,9 @@ export default function Home() {
             <Link href="/login" className="text-ink-2 hover:text-ink">
               Ingresar
             </Link>
+            <Link href="/login/empleado" className="hidden text-ink-3 hover:text-ink sm:inline">
+              Soy empleado
+            </Link>
             <Link href="/signup" className={`${primaryButtonClass} w-auto px-4 py-2`}>
               Crear cuenta gratis
             </Link>
