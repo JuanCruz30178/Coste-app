@@ -16,7 +16,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "CosteApp: Tu negocio sin papel, con margen real",
   description:
-    "Subí tus listas de precios y CosteApp calcula automáticamente tu costo, tu ganancia y tu margen por producto.",
+    "Dejá el talonario de papel: anotá tus ventas, calculá tu costo y tu margen real, y manejá caja, empleados y sucursales desde una sola app.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
