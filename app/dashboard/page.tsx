@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { formatCurrency, formatDate, formatPercent } from "@/lib/format";
 import { primaryButtonClass } from "@/lib/ui";
 import { SummaryCard } from "@/components/SummaryCard";
+import { deletePriceListAction } from "@/app/actions/priceLists";
 
 export default async function DashboardPage() {
   const session = await requireOwnerSession();
@@ -63,6 +64,7 @@ export default async function DashboardPage() {
               <th className="px-5 py-3 font-medium">Productos</th>
               <th className="px-5 py-3 text-right font-medium">Ganancia</th>
               <th className="px-5 py-3 text-right font-medium">Margen</th>
+              <th className="px-5 py-3"></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line-soft">
@@ -97,6 +99,14 @@ export default async function DashboardPage() {
                 </td>
                 <td className="px-5 py-3 text-right text-ink-2 tabular-nums">
                   {list.status === "processed" ? formatPercent(list.marginPercent.toNumber()) : "—"}
+                </td>
+                <td className="px-5 py-3 text-right">
+                  <form action={deletePriceListAction}>
+                    <input type="hidden" name="id" value={list.id} />
+                    <button type="submit" className="text-sm text-loss hover:underline">
+                      Eliminar
+                    </button>
+                  </form>
                 </td>
               </tr>
             ))}
