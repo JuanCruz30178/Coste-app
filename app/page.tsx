@@ -91,14 +91,14 @@ export default function Home() {
         <div className="gradient-mesh relative overflow-hidden">
         <section className="relative">
           <div className="relative mx-auto max-w-3xl px-6 pb-16 pt-16 text-center sm:pt-24">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3.5 py-1.5 text-xs font-semibold text-brand-2">
-              ● Para pymes y comercios
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-4 py-2 text-sm font-semibold text-brand-2">
+              ● Para Pymes y Comercios
             </span>
             <h1 className="font-display mt-5 text-4xl leading-tight text-ink sm:text-5xl">
               Controlá cuánto ganás, lista por lista.
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-lg text-ink-2">
-              Dejá el talonario y las planillas a mano: anotá tus ventas, subí tus listas de precios y CosteApp
+              Dejá el talonario y las planillas a mano: Anotá tus ventas, subí tus listas de precios y CosteApp
               calcula tu costo, tu ganancia y tu margen automáticamente. Además, llevás tu caja, tus empleados
               y tus sucursales, todo en un mismo lugar.
             </p>
