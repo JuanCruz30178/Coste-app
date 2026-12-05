@@ -6,7 +6,7 @@ export async function listSucursales(userId: string) {
   return prisma.sucursal.findMany({
     where: { userId },
     orderBy: { createdAt: "asc" },
-    include: { employees: { select: { id: true, name: true, email: true } } },
+    include: { employees: { select: { id: true, name: true, username: true } } },
   });
 }
 

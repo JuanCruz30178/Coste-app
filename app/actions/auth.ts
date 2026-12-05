@@ -58,17 +58,49 @@ export async function signupAction(_prevState: AuthState, formData: FormData): P
     data: { name, email: normalizedEmail, passwordHash },
   });
 
-  await setSessionCookie({ userId: user.id, email: user.email, name: user.name, role: "owner", businessId: user.id });
+  await setSessionCookie({ userId: user.id, email: normalizedEmail, name: user.name, role: "owner", businessId: user.id });
   redirect("/dashboard");
 }
 
-const loginSchema = z.object({
+const ownerLoginSchema = z.object({
   email: z.string().trim().email("Ingresá un email válido."),
   password: z.string().min(1, "Ingresá tu contraseña."),
 });
 
+const employeeLoginSchema = z.object({
+  username: z.string().trim().min(1, "Ingresá tu usuario."),
+  password: z.string().min(1, "Ingresá tu contraseña."),
+});
+
 export async function loginAction(_prevState: AuthState, formData: FormData): Promise<AuthState> {
-  const parsed = loginSchema.safeParse({
+  const expectedRole = formData.get("expectedRole");
+
+  if (expectedRole === "employee") {
+    const parsed = employeeLoginSchema.safeParse({
+      username: formData.get("username"),
+      password: formData.get("password"),
+    });
+    if (!parsed.success) {
+      return { error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
+    }
+
+    const user = await prisma.user.findUnique({ where: { username: parsed.data.username.toLowerCase() } });
+    if (!user || user.role !== "employee") return { error: "Usuario o contraseña incorrectos." };
+
+    const valid = await verifyPassword(parsed.data.password, user.passwordHash);
+    if (!valid) return { error: "Usuario o contraseña incorrectos." };
+
+    await setSessionCookie({
+      userId: user.id,
+      email: user.email ?? "",
+      name: user.name,
+      role: "employee",
+      businessId: user.ownerId!,
+    });
+    redirect("/empleados");
+  }
+
+  const parsed = ownerLoginSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
   });
@@ -76,26 +108,14 @@ export async function loginAction(_prevState: AuthState, formData: FormData): Pr
     return { error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
   }
 
-  const { email, password } = parsed.data;
-  const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
-  if (!user) return { error: "Email o contraseña incorrectos." };
+  const user = await prisma.user.findUnique({ where: { email: parsed.data.email.toLowerCase() } });
+  if (!user || user.role !== "owner") return { error: "Email o contraseña incorrectos." };
 
-  const valid = await verifyPassword(password, user.passwordHash);
+  const valid = await verifyPassword(parsed.data.password, user.passwordHash);
   if (!valid) return { error: "Email o contraseña incorrectos." };
 
-  const role = user.role === "employee" ? "employee" : "owner";
-  const businessId = role === "employee" ? user.ownerId! : user.id;
-
-  const expectedRole = formData.get("expectedRole");
-  if (expectedRole === "owner" && role === "employee") {
-    return { error: "Esta cuenta es de un empleado. Iniciá sesión como Empleado." };
-  }
-  if (expectedRole === "employee" && role === "owner") {
-    return { error: "Esta cuenta es de la empresa. Iniciá sesión como Empresa." };
-  }
-
-  await setSessionCookie({ userId: user.id, email: user.email, name: user.name, role, businessId });
-  redirect(role === "employee" ? "/empleados" : "/dashboard");
+  await setSessionCookie({ userId: user.id, email: user.email ?? "", name: user.name, role: "owner", businessId: user.id });
+  redirect("/dashboard");
 }
 
 export async function logoutAction() {
@@ -106,7 +126,11 @@ export async function logoutAction() {
 
 const employeeSchema = z.object({
   name: z.string().trim().min(2, "Ingresá el nombre del empleado."),
-  email: z.string().trim().email("Ingresá un email válido."),
+  username: z
+    .string()
+    .trim()
+    .min(3, "El usuario debe tener al menos 3 caracteres.")
+    .regex(/^[a-zA-Z0-9_.-]+$/, "El usuario solo puede tener letras, números, puntos, guiones y guiones bajos."),
   password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres."),
 });
 
@@ -115,24 +139,24 @@ export async function createEmployeeAction(_prevState: AuthState, formData: Form
 
   const parsed = employeeSchema.safeParse({
     name: formData.get("name"),
-    email: formData.get("email"),
+    username: formData.get("username"),
     password: formData.get("password"),
   });
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
   }
 
-  const { name, email, password } = parsed.data;
-  const normalizedEmail = email.toLowerCase();
+  const { name, username, password } = parsed.data;
+  const normalizedUsername = username.toLowerCase();
 
-  const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+  const existing = await prisma.user.findUnique({ where: { username: normalizedUsername } });
   if (existing) {
-    return { error: "Ya existe una cuenta con ese email." };
+    return { error: "Ese usuario ya está en uso. Probá con otro." };
   }
 
   const passwordHash = await hashPassword(password);
   await prisma.user.create({
-    data: { name, email: normalizedEmail, passwordHash, role: "employee", ownerId: owner.userId },
+    data: { name, username: normalizedUsername, passwordHash, role: "employee", ownerId: owner.userId },
   });
 
   revalidatePath("/dashboard/empleados");
@@ -187,7 +211,7 @@ export async function requestPasswordResetAction(
     await prisma.user.update({ where: { id: user.id }, data: { resetToken: token, resetTokenExpiresAt } });
 
     const baseUrl = await getBaseUrl();
-    await sendPasswordResetEmail(user.email, `${baseUrl}/login/restablecer/${token}`);
+    await sendPasswordResetEmail(email, `${baseUrl}/login/restablecer/${token}`);
   }
 
   // Same message whether or not the email exists, so we don't reveal which emails are registered.

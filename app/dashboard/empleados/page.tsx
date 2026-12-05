@@ -40,7 +40,7 @@ export default async function EmployeesPage() {
             <thead className="bg-paper-2 text-xs uppercase tracking-wide text-ink-3">
               <tr>
                 <th className="px-5 py-3 font-medium">Nombre</th>
-                <th className="px-5 py-3 font-medium">Email</th>
+                <th className="px-5 py-3 font-medium">Usuario</th>
                 <th className="px-5 py-3 font-medium">Desde</th>
                 {sucursales.length > 0 && <th className="px-5 py-3 font-medium">Sucursal</th>}
                 <th className="px-5 py-3"></th>
@@ -51,7 +51,7 @@ export default async function EmployeesPage() {
               {employees.map((e) => (
                 <tr key={e.id}>
                   <td className="px-5 py-3 text-ink">{e.name}</td>
-                  <td className="px-5 py-3 text-ink-2">{e.email}</td>
+                  <td className="px-5 py-3 text-ink-2">{e.username}</td>
                   <td className="px-5 py-3 text-ink-3 tabular-nums">{formatDate(e.createdAt)}</td>
                   {sucursales.length > 0 && (
                     <td className="px-5 py-3">

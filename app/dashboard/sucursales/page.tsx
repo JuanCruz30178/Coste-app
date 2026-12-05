@@ -58,7 +58,7 @@ export default async function SucursalesPage() {
                 <ul className="mt-1 space-y-0.5 text-sm text-ink-2">
                   {s.employees.map((e) => (
                     <li key={e.id}>
-                      {e.name} · {e.email}
+                      {e.name} · {e.username}
                     </li>
                   ))}
                 </ul>

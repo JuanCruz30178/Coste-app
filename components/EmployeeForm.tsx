@@ -25,10 +25,17 @@ export function EmployeeForm() {
         <input id="name" name="name" type="text" required className={inputClass} />
       </div>
       <div>
-        <label htmlFor="email" className={labelClass}>
-          Email
+        <label htmlFor="username" className={labelClass}>
+          Usuario
         </label>
-        <input id="email" name="email" type="email" required className={inputClass} />
+        <input
+          id="username"
+          name="username"
+          type="text"
+          required
+          placeholder="Ej: juan"
+          className={inputClass}
+        />
       </div>
       <div>
         <label htmlFor="password" className={labelClass}>
