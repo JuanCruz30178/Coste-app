@@ -59,7 +59,7 @@ export function TicketForm() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             onKeyDown={handleKeyDown}
-            className={`${inputClass} flex-[2]`}
+            className={`${inputClass} flex-[2] py-3.5 text-base`}
           />
           <input
             type="number"
@@ -69,7 +69,7 @@ export function TicketForm() {
             value={unitPrice}
             onChange={(e) => setUnitPrice(e.target.value)}
             onKeyDown={handleKeyDown}
-            className={`${inputClass} flex-1 text-right`}
+            className={`${inputClass} flex-1 py-3.5 text-right text-base`}
           />
         </div>
         <input
