@@ -18,7 +18,15 @@ export default async function EditProductPage(props: PageProps<"/dashboard/stock
       </Link>
       <h1 className="font-display mt-3 text-2xl text-ink">Editar producto</h1>
       <div className="mt-6 rounded-2xl border border-line bg-surface p-6 shadow-sm">
-        <ProductForm productId={product.id} defaultValues={{ name: product.name, barcode: product.barcode ?? "" }} />
+        <ProductForm
+          productId={product.id}
+          defaultValues={{
+            name: product.name,
+            barcode: product.barcode ?? "",
+            unitCost: product.lastUnitCost.toNumber(),
+            unitPrice: product.lastUnitPrice.toNumber(),
+          }}
+        />
       </div>
     </div>
   );

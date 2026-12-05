@@ -9,7 +9,7 @@ export function ProductForm({
   defaultValues,
 }: {
   productId: string;
-  defaultValues: { name: string; barcode: string };
+  defaultValues: { name: string; barcode: string; unitCost: number; unitPrice: number };
 }) {
   const [state, formAction, pending] = useActionState<ProductFormState, FormData>(updateProductAction, null);
 
@@ -34,6 +34,38 @@ export function ProductForm({
           placeholder="Escaneá o escribilo acá"
           className={inputClass}
         />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label htmlFor="unitCost" className={labelClass}>
+            Costo
+          </label>
+          <input
+            id="unitCost"
+            name="unitCost"
+            type="number"
+            min="0"
+            step="any"
+            required
+            defaultValue={defaultValues.unitCost}
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label htmlFor="unitPrice" className={labelClass}>
+            Precio de venta
+          </label>
+          <input
+            id="unitPrice"
+            name="unitPrice"
+            type="number"
+            min="0"
+            step="any"
+            required
+            defaultValue={defaultValues.unitPrice}
+            className={inputClass}
+          />
+        </div>
       </div>
       {state?.error && <p className="text-sm text-loss">{state.error}</p>}
       <button type="submit" disabled={pending} className={primaryButtonClass}>

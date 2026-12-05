@@ -35,8 +35,12 @@ export async function updateProductAction(_prevState: ProductFormState, formData
   const id = String(formData.get("id") ?? "");
   const name = String(formData.get("name") ?? "").trim();
   const barcode = String(formData.get("barcode") ?? "").trim();
+  const unitCost = Number(formData.get("unitCost"));
+  const unitPrice = Number(formData.get("unitPrice"));
 
   if (!name) return { error: "Ingresá el nombre del producto." };
+  if (!Number.isFinite(unitCost) || unitCost < 0) return { error: "Ingresá un costo válido." };
+  if (!Number.isFinite(unitPrice) || unitPrice < 0) return { error: "Ingresá un precio de venta válido." };
 
   if (barcode) {
     const conflict = await prisma.product.findFirst({
@@ -47,7 +51,7 @@ export async function updateProductAction(_prevState: ProductFormState, formData
 
   const result = await prisma.product.updateMany({
     where: { id, userId: session.businessId },
-    data: { name, barcode: barcode || null },
+    data: { name, barcode: barcode || null, lastUnitCost: unitCost, lastUnitPrice: unitPrice },
   });
   if (result.count === 0) return { error: "Producto no encontrado." };
 
