@@ -106,7 +106,7 @@ export default function Home() {
               <Link href="/signup" className={`${primaryButtonClass} w-auto px-6`}>
                 Empezar gratis
               </Link>
-              <a href="#todo-en-un-lugar" className="text-sm font-medium text-ink-2 hover:text-ink">
+              <a href="#como-funciona" className="text-sm font-medium text-ink-2 hover:text-ink">
                 Cómo funciona →
               </a>
             </div>
@@ -122,10 +122,10 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="relative py-20">
+        <section id="como-funciona" className="relative py-20">
           <div className="mx-auto max-w-2xl px-6 text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-soft px-3.5 py-1.5 text-xs font-semibold text-violet">
-              ● Dejá el papel
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-soft px-4 py-2 text-sm font-semibold text-violet">
+              ● Dejá el papel: CosteApp te lo resuelve
             </span>
             <h2 className="font-display mt-5 text-3xl text-ink">
               Dejá el talonario de papel. Pasá todo tu negocio a CosteApp.
