@@ -23,10 +23,10 @@ export function SellForm({
       {clients.length > 0 && (
         <div>
           <label htmlFor="clientId" className={labelClass}>
-            Cliente (opcional)
+            Proveedor (opcional)
           </label>
           <select id="clientId" name="clientId" defaultValue="" className={inputClass}>
-            <option value="">Sin cliente</option>
+            <option value="">Sin proveedor</option>
             {clients.map((client) => (
               <option key={client.id} value={client.id}>
                 {client.name}

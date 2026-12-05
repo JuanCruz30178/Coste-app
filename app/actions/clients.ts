@@ -9,7 +9,7 @@ import { requireOwnerSession } from "@/lib/auth";
 export type ClientFormState = { error?: string } | null;
 
 const clientSchema = z.object({
-  name: z.string().trim().min(2, "Ingresá el nombre del cliente."),
+  name: z.string().trim().min(2, "Ingresá el nombre del proveedor."),
   phone: z.string().trim().optional(),
   email: z.union([z.literal(""), z.string().trim().email("El email no es válido.")]).optional(),
   notes: z.string().trim().optional(),
@@ -63,7 +63,7 @@ export async function updateClientAction(_prevState: ClientFormState, formData: 
       notes: parsed.data.notes || null,
     },
   });
-  if (result.count === 0) return { error: "Cliente no encontrado." };
+  if (result.count === 0) return { error: "Proveedor no encontrado." };
 
   revalidatePath("/dashboard/clients");
   redirect(`/dashboard/clients/${id}`);

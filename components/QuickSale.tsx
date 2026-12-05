@@ -153,7 +153,7 @@ export function QuickSale({ clients }: { clients: { id: string; name: string }[]
 
       <div>
         <label htmlFor="client" className={labelClass}>
-          Cliente (opcional)
+          Proveedor (opcional)
         </label>
         <select
           id="client"
@@ -161,7 +161,7 @@ export function QuickSale({ clients }: { clients: { id: string; name: string }[]
           onChange={(e) => setClientId(e.target.value)}
           className={inputClass}
         >
-          <option value="">Sin cliente</option>
+          <option value="">Sin proveedor</option>
           {clients.map((client) => (
             <option key={client.id} value={client.id}>
               {client.name}

@@ -46,8 +46,8 @@ const FEATURES = [
   },
   {
     tint: "violet" as const,
-    title: "Clientes",
-    body: "Guardá tus clientes y su historial de compras para saber quién te compra qué.",
+    title: "Proveedores",
+    body: "Guardá tus proveedores y el historial de compras que les hiciste a cada uno.",
   },
   {
     tint: "brand" as const,

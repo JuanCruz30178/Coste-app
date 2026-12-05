@@ -16,20 +16,20 @@ export default async function ClientsPage() {
   return (
     <div>
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-3xl text-ink">Clientes</h1>
+        <h1 className="font-display text-3xl text-ink">Proveedores</h1>
         <Link href="/dashboard/clients/new" className={`${primaryButtonClass} w-auto px-5`}>
-          Nuevo cliente
+          Nuevo proveedor
         </Link>
       </div>
 
       {clients.length === 0 ? (
         <div className="mt-6 flex flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-surface px-6 py-20 text-center">
-          <h2 className="font-display text-xl text-ink">Todavía no cargaste clientes</h2>
+          <h2 className="font-display text-xl text-ink">Todavía no cargaste proveedores</h2>
           <p className="mt-2 max-w-sm text-sm text-ink-3">
-            Creá tu primer cliente para empezar a asociarle compras y ver su historial.
+            Creá tu primer proveedor para empezar a asociarle compras y ver su historial.
           </p>
           <Link href="/dashboard/clients/new" className={`${primaryButtonClass} mt-6 w-auto px-6`}>
-            Nuevo cliente
+            Nuevo proveedor
           </Link>
         </div>
       ) : (

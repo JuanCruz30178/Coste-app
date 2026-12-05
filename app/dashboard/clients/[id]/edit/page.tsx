@@ -17,7 +17,7 @@ export default async function EditClientPage(props: PageProps<"/dashboard/client
       <Link href={`/dashboard/clients/${client.id}`} className="text-sm text-ink-3 hover:text-ink">
         ← {client.name}
       </Link>
-      <h1 className="font-display mt-3 text-2xl text-ink">Editar cliente</h1>
+      <h1 className="font-display mt-3 text-2xl text-ink">Editar proveedor</h1>
       <div className="mt-6 rounded-2xl border border-line bg-surface p-6 shadow-sm">
         <ClientForm
           action={updateClientAction}

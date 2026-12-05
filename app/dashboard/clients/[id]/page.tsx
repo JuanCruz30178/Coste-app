@@ -21,7 +21,7 @@ export default async function ClientDetailPage(props: PageProps<"/dashboard/clie
   return (
     <div>
       <Link href="/dashboard/clients" className="text-sm text-ink-3 hover:text-ink">
-        ← Clientes
+        ← Proveedores
       </Link>
 
       <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
@@ -48,12 +48,12 @@ export default async function ClientDetailPage(props: PageProps<"/dashboard/clie
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
         <SummaryCard label="Compras" value={String(client.sales.length)} />
         <SummaryCard label="Total comprado" value={formatCurrency(totalSpent)} />
-        <SummaryCard label="Cliente desde" value={formatDate(client.createdAt)} />
+        <SummaryCard label="Proveedor desde" value={formatDate(client.createdAt)} />
       </div>
 
       <h2 className="font-display mt-8 text-xl text-ink">Historial de compras</h2>
       {client.sales.length === 0 ? (
-        <p className="mt-3 text-sm text-ink-3">Este cliente todavía no tiene compras registradas.</p>
+        <p className="mt-3 text-sm text-ink-3">Este proveedor todavía no tiene compras registradas.</p>
       ) : (
         <div className="mt-3 overflow-hidden rounded-2xl border border-line bg-surface">
           <table className="w-full text-left text-sm">
