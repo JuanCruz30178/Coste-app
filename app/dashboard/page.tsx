@@ -56,6 +56,7 @@ export default async function DashboardPage() {
       </div>
 
       <div className="mt-8 overflow-hidden rounded-2xl border border-line bg-surface">
+        <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="bg-paper-2 text-xs uppercase tracking-wide text-ink-3">
             <tr>
@@ -112,6 +113,7 @@ export default async function DashboardPage() {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

@@ -90,6 +90,7 @@ function AnomalyTable({
 }) {
   return (
     <div className="mt-2 overflow-hidden rounded-2xl border border-line bg-surface">
+      <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
         <thead className="bg-paper-2 text-xs uppercase tracking-wide text-ink-3">
           <tr>
@@ -117,6 +118,7 @@ function AnomalyTable({
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

@@ -28,6 +28,7 @@ export default async function TicketDetailPage(props: PageProps<"/dashboard/tick
       )}
 
       <div className="mt-6 overflow-hidden rounded-2xl border border-line bg-surface">
+        <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="bg-paper-2 text-xs uppercase tracking-wide text-ink-3">
             <tr>
@@ -55,6 +56,7 @@ export default async function TicketDetailPage(props: PageProps<"/dashboard/tick
             ))}
           </tbody>
         </table>
+        </div>
         <div className="flex items-center justify-between border-t border-line px-5 py-4">
           <span className="font-display text-lg text-ink">Total</span>
           <span className="font-display text-lg tabular-nums text-ink">{formatCurrency(ticket.total.toNumber())}</span>

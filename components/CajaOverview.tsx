@@ -80,6 +80,7 @@ export async function CajaOverview({
         <p className="mt-3 text-sm text-ink-3">Todavía no hay movimientos manuales ni ventas en esta caja.</p>
       ) : (
         <div className="mt-3 overflow-hidden rounded-2xl border border-line bg-surface">
+          <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-paper-2 text-xs uppercase tracking-wide text-ink-3">
               <tr>
@@ -105,6 +106,7 @@ export async function CajaOverview({
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 

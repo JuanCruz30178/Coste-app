@@ -55,6 +55,7 @@ export async function CajaDayView({
         <p className="mt-3 text-sm text-ink-3">No se cargaron órdenes este día.</p>
       ) : (
         <div className="mt-3 overflow-hidden rounded-2xl border border-line bg-surface">
+          <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-paper-2 text-xs uppercase tracking-wide text-ink-3">
               <tr>
@@ -73,6 +74,7 @@ export async function CajaDayView({
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 
@@ -81,6 +83,7 @@ export async function CajaDayView({
         <p className="mt-3 text-sm text-ink-3">No hay órdenes para mostrar.</p>
       ) : (
         <div className="mt-3 overflow-hidden rounded-2xl border border-line bg-surface">
+          <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-paper-2 text-xs uppercase tracking-wide text-ink-3">
               <tr>
@@ -105,6 +108,7 @@ export async function CajaDayView({
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 
