@@ -2,7 +2,6 @@ import { requireOwnerSession } from "@/lib/auth";
 import { DashboardSidebar, type SidebarNavItem } from "@/components/DashboardSidebar";
 
 const NAV_ITEMS: SidebarNavItem[] = [
-  { href: "/dashboard/venta-rapida", label: "Venta rápida", tint: "brand" },
   { href: "/dashboard/tickets", label: "Órdenes", tint: "violet" },
   { href: "/dashboard/pedidos", label: "Pedidos", tint: "gold" },
   { href: "/dashboard/stock", label: "Inventario", tint: "brand" },

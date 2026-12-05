@@ -67,14 +67,14 @@ export function DashboardSidebar({
 
   return (
     <>
-      <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-3 lg:hidden">
+      <div className="relative flex items-center justify-center border-b border-line bg-surface px-4 py-3 lg:hidden">
         <Link href={logoHref} className="font-display text-xl text-ink">
           Coste<span className="gradient-text">App</span>
         </Link>
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
-          className="rounded-lg p-2 text-2xl leading-none text-ink-2 hover:bg-paper-2"
+          className="absolute right-4 rounded-lg p-2 text-2xl leading-none text-ink-2 hover:bg-paper-2"
           aria-label={open ? "Cerrar menú" : "Abrir menú"}
           aria-expanded={open}
         >
