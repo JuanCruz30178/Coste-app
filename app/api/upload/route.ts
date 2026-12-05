@@ -7,6 +7,10 @@ import { prisma } from "@/lib/db";
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 
+// Give PDF parsing enough room before Vercel's platform cuts the function off
+// with a blank (non-JSON) error — see lib/parse/pdf.ts for the internal cap.
+export const maxDuration = 60;
+
 export async function POST(request: NextRequest) {
   const session = await getSession();
   if (!session || session.role !== "owner") {

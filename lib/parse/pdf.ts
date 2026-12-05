@@ -12,17 +12,29 @@ PDFParse.setWorker(
   path.join(process.cwd(), "node_modules/pdf-parse/dist/pdf-parse/cjs/pdf.worker.mjs"),
 );
 
+// Vercel kills the whole function (with a blank, non-JSON response) once its own
+// time limit hits — this internal cap fires first so we can return a real error
+// message instead, for PDFs that are too slow/complex to parse in time.
+const PARSE_TIMEOUT_MS = 45_000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error("pdf-parse-timeout")), ms)),
+  ]);
+}
+
 export async function parsePdf(buffer: Buffer): Promise<ParseOutcome> {
   const parser = new PDFParse({ data: buffer });
 
   try {
-    const tableResult = await parser.getTable();
+    const tableResult = await withTimeout(parser.getTable(), PARSE_TIMEOUT_MS);
     for (const table of tableResult.mergedTables ?? []) {
       const outcome = parseGrid(table);
       if (outcome.ok) return outcome;
     }
 
-    const textResult = await parser.getText();
+    const textResult = await withTimeout(parser.getText(), PARSE_TIMEOUT_MS);
     const rows = parseTextLines(textResult.text);
     if (rows.length > 0) {
       return {
@@ -40,8 +52,14 @@ export async function parsePdf(buffer: Buffer): Promise<ParseOutcome> {
     };
   } catch (err) {
     console.error("[parsePdf] failed:", err);
-    return { ok: false, error: "No se pudo leer el archivo PDF." };
+    const timedOut = err instanceof Error && err.message === "pdf-parse-timeout";
+    return {
+      ok: false,
+      error: timedOut
+        ? "El PDF tardó demasiado en procesarse. Probá exportarlo como Excel o CSV, o dividirlo en archivos más chicos."
+        : "No se pudo leer el archivo PDF.",
+    };
   } finally {
-    await parser.destroy();
+    await parser.destroy().catch(() => {});
   }
 }
