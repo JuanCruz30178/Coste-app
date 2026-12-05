@@ -92,7 +92,7 @@ export function PedidoBoard({ pedidos }: { pedidos: PedidoRow[] }) {
                   <span className={d < 0 ? "font-medium text-loss" : "font-medium text-ink"}>
                     {d < 0 ? `Venció hace ${Math.abs(d)} día(s)` : d === 0 ? "Hoy" : d === 1 ? "Mañana" : `En ${d} días`}
                   </span>
-                  {" — "}
+                  {", "}
                   {p.customerName}: {p.description}
                 </li>
               );

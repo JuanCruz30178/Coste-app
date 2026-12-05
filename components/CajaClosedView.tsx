@@ -63,7 +63,7 @@ export async function CajaClosedView({
         <>
           {unexplained.length > 0 && (
             <div className="mt-3">
-              <p className="text-sm font-medium text-loss">Sin aclarar — revisá si fue un error</p>
+              <p className="text-sm font-medium text-loss">Sin aclarar: revisá si fue un error</p>
               <AnomalyTable anomalies={unexplained} />
             </div>
           )}

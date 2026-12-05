@@ -22,8 +22,8 @@ export default async function EmployeesPage() {
     <div>
       <h1 className="font-display text-3xl text-ink">Empleados</h1>
       <p className="mt-1 text-sm text-ink-3">
-        Creá un acceso para cada empleado. Entran a su propio panel con Crear orden, Productos y Pedidos —
-        no ven Caja, Proveedores ni Estadísticas.
+        Creá un acceso para cada empleado. Entran a su propio panel con Crear orden, Productos y Pedidos.
+        No ven Caja, Proveedores ni Estadísticas.
       </p>
 
       <div className="mt-6 max-w-md rounded-2xl border border-line bg-surface p-5">

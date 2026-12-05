@@ -14,7 +14,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "CosteApp — Calculá tu margen real",
+  title: "CosteApp: Calculá tu margen real",
   description:
     "Subí tus listas de precios y CosteApp calcula automáticamente tu costo, tu ganancia y tu margen por producto.",
 };

@@ -90,7 +90,7 @@ export function ProductScanner() {
 
           {lookup.state === "found" ? (
             <p className="text-sm text-ink-2">
-              Ya existe: <span className="font-medium text-ink">{lookup.product.name}</span> — stock actual{" "}
+              Ya existe: <span className="font-medium text-ink">{lookup.product.name}</span>, stock actual{" "}
               {lookup.product.currentStock}
             </p>
           ) : (
@@ -104,7 +104,7 @@ export function ProductScanner() {
                 type="text"
                 required
                 className={inputClass}
-                placeholder="Es un código nuevo — ¿cómo se llama?"
+                placeholder="Es un código nuevo, ¿cómo se llama?"
               />
             </div>
           )}

@@ -1,27 +1,6 @@
 import Link from "next/link";
 import { primaryButtonClass, secondaryButtonClass } from "@/lib/ui";
 
-const STEPS = [
-  {
-    n: "01",
-    tint: "violet" as const,
-    title: "Subís tus listas",
-    body: "Excel, CSV o PDF. Podés subir muchos archivos a la vez, cada uno con sus propios productos y precios.",
-  },
-  {
-    n: "02",
-    tint: "brand" as const,
-    title: "CosteApp calcula todo",
-    body: "Identificamos el producto, el costo y el precio de venta de cada fila y calculamos el margen al instante.",
-  },
-  {
-    n: "03",
-    tint: "gold" as const,
-    title: "Ves tu ganancia real",
-    body: "Por producto, por lista y en total. Sin planillas armadas a mano ni cálculos manuales.",
-  },
-];
-
 const BENEFITS = [
   { tint: "violet" as const, text: "Sin planillas armadas a mano" },
   { tint: "brand" as const, text: "Margen por producto y por lista" },
@@ -119,7 +98,7 @@ export default function Home() {
               Controlá cuánto ganás, lista por lista.
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-lg text-ink-2">
-              CosteApp lee tus listas de precios y calcula tu costo, tu ganancia y tu margen automáticamente —
+              CosteApp lee tus listas de precios y calcula tu costo, tu ganancia y tu margen automáticamente,
               para que dejes de armar planillas a mano, vendas lo que vendas. Además, controlás tus productos,
               tus ventas del día y el resultado final al cerrar la caja, todo en un mismo lugar.
             </p>
@@ -127,8 +106,8 @@ export default function Home() {
               <Link href="/signup" className={`${primaryButtonClass} w-auto px-6`}>
                 Empezar gratis
               </Link>
-              <a href="#como-funciona" className="text-sm font-medium text-ink-2 hover:text-ink">
-                Ver cómo funciona →
+              <a href="#todo-en-un-lugar" className="text-sm font-medium text-ink-2 hover:text-ink">
+                Ver todo lo que hace →
               </a>
             </div>
 
@@ -143,33 +122,27 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="como-funciona" className="relative py-20">
-          <div className="mx-auto max-w-5xl px-6">
-            <h2 className="font-display text-center text-3xl text-ink">Cómo funciona</h2>
-            <div className="mt-12 grid gap-6 sm:grid-cols-3">
-              {STEPS.map((step) => (
-                <div
-                  key={step.n}
-                  className="rounded-2xl border border-line bg-surface p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-                >
-                  <span
-                    className={`font-display inline-flex h-10 w-10 items-center justify-center rounded-full text-sm ${tintBg(step.tint)} ${tintText(step.tint)}`}
-                  >
-                    {step.n}
-                  </span>
-                  <h3 className="font-display mt-4 text-xl text-ink">{step.title}</h3>
-                  <p className="mt-2 text-sm text-ink-2">{step.body}</p>
-                </div>
-              ))}
-            </div>
+        <section className="relative py-20">
+          <div className="mx-auto max-w-2xl px-6 text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-soft px-3.5 py-1.5 text-xs font-semibold text-violet">
+              ● Dejá el papel
+            </span>
+            <h2 className="font-display mt-5 text-3xl text-ink">
+              Dejá el talonario de papel. Pasá todo tu negocio a CosteApp.
+            </h2>
+            <p className="mt-4 text-ink-2">
+              Anotá cada orden desde el celular en vez de a mano, cerrá la caja al final del día y mirá cuánto
+              ganaste en cada lista de precios que subas. Todo en un mismo lugar, para vos y para cada empleado
+              o sucursal que tengas.
+            </p>
           </div>
         </section>
 
-        <section className="relative py-20">
+        <section id="todo-en-un-lugar" className="relative py-20">
           <div className="mx-auto max-w-5xl px-6">
             <h2 className="font-display text-center text-3xl text-ink">Todo lo que podés manejar desde un solo lugar</h2>
             <p className="mx-auto mt-3 max-w-xl text-center text-ink-2">
-              CosteApp no es solo para calcular márgenes — es el panel completo de tu negocio, del día a día al
+              CosteApp no es solo para calcular márgenes: es el panel completo de tu negocio, del día a día al
               cierre de caja.
             </p>
             <div className="mt-12 grid gap-6 sm:grid-cols-3">

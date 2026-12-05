@@ -53,12 +53,12 @@ export default async function SucursalesPage() {
 
               <p className="mt-3 text-sm font-medium text-ink-2">Empleados ({s.employees.length})</p>
               {s.employees.length === 0 ? (
-                <p className="mt-1 text-sm text-ink-3">Nadie asignado todavía — hacelo desde Empleados.</p>
+                <p className="mt-1 text-sm text-ink-3">Nadie asignado todavía. Hacelo desde Empleados.</p>
               ) : (
                 <ul className="mt-1 space-y-0.5 text-sm text-ink-2">
                   {s.employees.map((e) => (
                     <li key={e.id}>
-                      {e.name} — {e.email}
+                      {e.name} · {e.email}
                     </li>
                   ))}
                 </ul>

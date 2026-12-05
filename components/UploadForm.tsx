@@ -129,7 +129,7 @@ export function UploadForm({
         <p className="text-sm text-ink-2">
           {files.length > 0 ? `${files.length} archivo(s) seleccionado(s)` : "Hacé clic para elegir tus archivos"}
         </p>
-        <p className="mt-1 text-xs text-ink-3">Excel (.xlsx), CSV o PDF — hasta 25&nbsp;MB cada uno</p>
+        <p className="mt-1 text-xs text-ink-3">Excel (.xlsx), CSV o PDF, hasta 25&nbsp;MB cada uno</p>
       </div>
 
       {files.length > 0 && (

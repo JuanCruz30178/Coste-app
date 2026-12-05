@@ -15,7 +15,7 @@ export default async function SucursalCajaPage(props: PageProps<"/dashboard/sucu
       userId={session.businessId}
       sucursalId={id}
       basePath={`/dashboard/sucursales/${id}/caja`}
-      title={`Caja — ${sucursal.name}`}
+      title={`Caja de ${sucursal.name}`}
       backLink={{ href: "/dashboard/sucursales", label: "Sucursales" }}
     />
   );

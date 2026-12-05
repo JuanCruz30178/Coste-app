@@ -74,7 +74,7 @@ export function TicketForm() {
         </div>
         <input
           type="text"
-          placeholder="Nota (opcional) — ej: le hice precio, dado como vuelto"
+          placeholder="Nota (opcional): le hice precio, dado como vuelto"
           value={note}
           onChange={(e) => setNote(e.target.value)}
           onKeyDown={handleKeyDown}
