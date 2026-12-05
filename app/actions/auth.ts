@@ -130,7 +130,7 @@ const employeeSchema = z.object({
     .string()
     .trim()
     .min(3, "El usuario debe tener al menos 3 caracteres.")
-    .regex(/^[a-zA-Z0-9_.-]+$/, "El usuario solo puede tener letras, números, puntos, guiones y guiones bajos."),
+    .regex(/^[a-zA-Z0-9_.-]+$/, "El usuario sólo puede tener letras, números, puntos, guiones y guiones bajos."),
   password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres."),
 });
 

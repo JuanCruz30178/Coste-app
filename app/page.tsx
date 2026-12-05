@@ -142,7 +142,7 @@ export default function Home() {
           <div className="mx-auto max-w-5xl px-6">
             <h2 className="font-display text-center text-3xl text-ink">Todo lo que podés manejar desde un solo lugar</h2>
             <p className="mx-auto mt-3 max-w-xl text-center text-ink-2">
-              CosteApp no es solo para calcular márgenes: es el panel completo de tu negocio, del día a día al
+              CosteApp no es sólo para calcular márgenes: es el panel completo de tu negocio, del día a día al
               cierre de caja.
             </p>
             <div className="mt-12 grid gap-6 sm:grid-cols-3">

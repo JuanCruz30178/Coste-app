@@ -33,7 +33,7 @@ export function EmployeeForm() {
           name="username"
           type="text"
           required
-          placeholder="Ej: juan"
+          placeholder="Ej: messicoti3"
           className={inputClass}
         />
       </div>
