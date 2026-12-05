@@ -12,6 +12,7 @@ const NAV_ITEMS: SidebarNavItem[] = [
   { href: "/dashboard", label: "Mis listas", tint: "violet" },
   { href: "/dashboard/upload", label: "Subir lista", tint: "gold" },
   { href: "/dashboard/empleados", label: "Empleados", tint: "brand" },
+  { href: "/dashboard/sucursales", label: "Sucursales", tint: "violet" },
 ];
 
 export default async function DashboardLayout({ children }: LayoutProps<"/dashboard">) {

@@ -4,12 +4,13 @@ import { useActionState } from "react";
 import { closeSessionAction, type CashFormState } from "@/app/actions/cash";
 import { inputClass, labelClass } from "@/lib/ui";
 
-export function CloseCashForm({ sessionId }: { sessionId: string }) {
+export function CloseCashForm({ sessionId, sucursalId }: { sessionId: string; sucursalId?: string | null }) {
   const [state, action, pending] = useActionState<CashFormState, FormData>(closeSessionAction, null);
 
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="sessionId" value={sessionId} />
+      <input type="hidden" name="sucursalId" value={sucursalId ?? ""} />
       <div>
         <label htmlFor="closingCounted" className={labelClass}>
           Efectivo contado al cerrar

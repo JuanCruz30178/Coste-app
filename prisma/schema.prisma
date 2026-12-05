@@ -17,10 +17,13 @@ model User {
   name                String
   role                String         @default("owner")
   ownerId             String?
+  sucursalId          String?
   resetToken          String?        @unique
   resetTokenExpiresAt DateTime?
-  owner         User?          @relation("UserEmployees", fields: [ownerId], references: [id], onDelete: Cascade)
-  employees     User[]         @relation("UserEmployees")
+  owner          User?          @relation("UserEmployees", fields: [ownerId], references: [id], onDelete: Cascade)
+  employees      User[]         @relation("UserEmployees")
+  sucursal       Sucursal?      @relation("SucursalEmployees", fields: [sucursalId], references: [id], onDelete: SetNull)
+  ownedSucursales Sucursal[]    @relation("OwnerSucursales")
   createdAt     DateTime       @default(now())
   priceLists    PriceList[]
   products      Product[]
@@ -33,6 +36,20 @@ model User {
   pedidos       Pedido[]
 
   @@index([ownerId])
+  @@index([sucursalId])
+}
+
+model Sucursal {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation("OwnerSucursales", fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime @default(now())
+  employees User[]   @relation("SucursalEmployees")
+  cashSessions CashSession[]
+  tickets   Ticket[]
+
+  @@index([userId])
 }
 
 model PriceList {
@@ -161,6 +178,8 @@ model CashSession {
   id             String         @id @default(cuid())
   userId         String
   user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sucursalId     String?
+  sucursal       Sucursal?      @relation(fields: [sucursalId], references: [id], onDelete: SetNull)
   openingBalance Decimal        @db.Decimal(14, 2)
   closingCounted Decimal?       @db.Decimal(14, 2)
   status         String         @default("open")
@@ -170,6 +189,7 @@ model CashSession {
   tickets        Ticket[]
 
   @@index([userId, status])
+  @@index([userId, sucursalId, status])
 }
 
 model CashMovement {
@@ -194,6 +214,8 @@ model Ticket {
   id              String       @id @default(cuid())
   userId          String
   user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sucursalId      String?
+  sucursal        Sucursal?    @relation(fields: [sucursalId], references: [id], onDelete: SetNull)
   number          Int
   total           Decimal      @db.Decimal(14, 2)
   cashSessionId   String?
@@ -204,6 +226,7 @@ model Ticket {
 
   @@unique([userId, number])
   @@index([userId, createdAt])
+  @@index([userId, sucursalId, createdAt])
   @@index([cashSessionId])
 }
 

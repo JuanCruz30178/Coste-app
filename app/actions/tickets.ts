@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/auth";
+import { prisma } from "@/lib/db";
 import { createTicket } from "@/lib/tickets";
 
 export type TicketFormState = { error?: string } | null;
@@ -19,7 +20,8 @@ export async function createTicketAction(_prevState: TicketFormState, formData: 
     .map((description, i) => ({ description, quantity: quantities[i], unitPrice: prices[i], note: notes[i] }))
     .filter((l) => l.description.trim() !== "");
 
-  const result = await createTicket(session.businessId, lines, session.name);
+  const creator = await prisma.user.findUnique({ where: { id: session.userId }, select: { sucursalId: true } });
+  const result = await createTicket(session.businessId, lines, session.name, creator?.sucursalId ?? null);
   if (!result.ok) return { error: result.error };
 
   revalidatePath("/dashboard/tickets");

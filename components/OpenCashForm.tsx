@@ -4,11 +4,12 @@ import { useActionState } from "react";
 import { openSessionAction, type CashFormState } from "@/app/actions/cash";
 import { inputClass, labelClass, primaryButtonClass } from "@/lib/ui";
 
-export function OpenCashForm() {
+export function OpenCashForm({ sucursalId }: { sucursalId?: string | null } = {}) {
   const [state, action, pending] = useActionState<CashFormState, FormData>(openSessionAction, null);
 
   return (
     <form action={action} className="space-y-4">
+      <input type="hidden" name="sucursalId" value={sucursalId ?? ""} />
       <div>
         <label htmlFor="openingBalance" className={labelClass}>
           Saldo inicial en caja

@@ -1,17 +1,22 @@
 import { requireOwnerSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { formatDate } from "@/lib/format";
+import { listSucursales } from "@/lib/sucursales";
 import { EmployeeForm } from "@/components/EmployeeForm";
 import { ResetEmployeePasswordButton } from "@/components/ResetEmployeePasswordButton";
+import { EmployeeSucursalSelect } from "@/components/EmployeeSucursalSelect";
 import { deleteEmployeeAction } from "@/app/actions/auth";
 
 export default async function EmployeesPage() {
   const session = await requireOwnerSession();
 
-  const employees = await prisma.user.findMany({
-    where: { ownerId: session.userId, role: "employee" },
-    orderBy: { createdAt: "asc" },
-  });
+  const [employees, sucursales] = await Promise.all([
+    prisma.user.findMany({
+      where: { ownerId: session.userId, role: "employee" },
+      orderBy: { createdAt: "asc" },
+    }),
+    listSucursales(session.businessId),
+  ]);
 
   return (
     <div>
@@ -36,6 +41,7 @@ export default async function EmployeesPage() {
                 <th className="px-5 py-3 font-medium">Nombre</th>
                 <th className="px-5 py-3 font-medium">Email</th>
                 <th className="px-5 py-3 font-medium">Desde</th>
+                {sucursales.length > 0 && <th className="px-5 py-3 font-medium">Sucursal</th>}
                 <th className="px-5 py-3"></th>
                 <th className="px-5 py-3"></th>
               </tr>
@@ -46,6 +52,15 @@ export default async function EmployeesPage() {
                   <td className="px-5 py-3 text-ink">{e.name}</td>
                   <td className="px-5 py-3 text-ink-2">{e.email}</td>
                   <td className="px-5 py-3 text-ink-3 tabular-nums">{formatDate(e.createdAt)}</td>
+                  {sucursales.length > 0 && (
+                    <td className="px-5 py-3">
+                      <EmployeeSucursalSelect
+                        employeeId={e.id}
+                        currentSucursalId={e.sucursalId}
+                        sucursales={sucursales.map((s) => ({ id: s.id, name: s.name }))}
+                      />
+                    </td>
+                  )}
                   <td className="px-5 py-3">
                     <ResetEmployeePasswordButton employeeId={e.id} />
                   </td>

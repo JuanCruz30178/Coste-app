@@ -4,11 +4,12 @@ import { useActionState } from "react";
 import { addMovementAction, type CashFormState } from "@/app/actions/cash";
 import { inputClass, labelClass, primaryButtonClass } from "@/lib/ui";
 
-export function AddMovementForm() {
+export function AddMovementForm({ sucursalId }: { sucursalId?: string | null } = {}) {
   const [state, action, pending] = useActionState<CashFormState, FormData>(addMovementAction, null);
 
   return (
     <form action={action} className="grid gap-3 sm:grid-cols-[auto_1fr_auto_auto] sm:items-end">
+      <input type="hidden" name="sucursalId" value={sucursalId ?? ""} />
       <div>
         <label htmlFor="type" className={labelClass}>
           Tipo

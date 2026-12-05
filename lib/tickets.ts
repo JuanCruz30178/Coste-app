@@ -11,6 +11,7 @@ export async function createTicket(
   userId: string,
   lines: TicketLineInput[],
   createdByName?: string,
+  sucursalId: string | null = null,
 ): Promise<TicketResult> {
   const cleanLines = lines
     .map((l) => ({ ...l, description: l.description.trim() }))
@@ -26,7 +27,7 @@ export async function createTicket(
     }
   }
 
-  const openSession = await getOpenSession(userId);
+  const openSession = await getOpenSession(userId, sucursalId);
   const products = await prisma.product.findMany({ where: { userId } });
   const productByName = new Map(products.map((p) => [p.normalizedName, p]));
 
@@ -37,7 +38,14 @@ export async function createTicket(
     const number = (last?.number ?? 0) + 1;
 
     const created = await tx.ticket.create({
-      data: { userId, number, total, cashSessionId: openSession?.id ?? null, createdByName: createdByName?.trim() || null },
+      data: {
+        userId,
+        number,
+        total,
+        cashSessionId: openSession?.id ?? null,
+        createdByName: createdByName?.trim() || null,
+        sucursalId,
+      },
     });
 
     for (let i = 0; i < cleanLines.length; i++) {
