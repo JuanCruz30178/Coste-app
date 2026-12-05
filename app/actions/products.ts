@@ -3,9 +3,32 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
-import { requireOwnerSession } from "@/lib/auth";
+import { requireOwnerSession, requireSession } from "@/lib/auth";
+import { createOrRestockProduct } from "@/lib/inventory";
 
 export type ProductFormState = { error?: string } | null;
+
+export type ScanProductState = { error?: string; needsName?: boolean; success?: string } | null;
+
+export async function scanProductAction(_prevState: ScanProductState, formData: FormData): Promise<ScanProductState> {
+  const session = await requireSession();
+
+  const barcode = String(formData.get("barcode") ?? "").trim();
+  const name = String(formData.get("name") ?? "").trim();
+  const quantity = Number(formData.get("quantity"));
+  const unitCost = Number(formData.get("unitCost"));
+  const unitPrice = Number(formData.get("unitPrice"));
+
+  const result = await createOrRestockProduct(session.businessId, { barcode, name, quantity, unitCost, unitPrice });
+
+  if (!result.ok) {
+    return { error: result.error, needsName: !name };
+  }
+
+  revalidatePath("/dashboard/stock");
+  revalidatePath("/empleados/productos");
+  return { success: `"${result.productName}" cargado — stock sumado.` };
+}
 
 export async function updateProductAction(_prevState: ProductFormState, formData: FormData): Promise<ProductFormState> {
   const session = await requireOwnerSession();

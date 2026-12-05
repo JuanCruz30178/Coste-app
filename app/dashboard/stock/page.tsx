@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireOwnerSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { formatCurrency } from "@/lib/format";
-import { primaryButtonClass } from "@/lib/ui";
+import { primaryButtonClass, secondaryButtonClass } from "@/lib/ui";
 import { SummaryCard } from "@/components/SummaryCard";
 
 export default async function StockPage() {
@@ -21,9 +21,14 @@ export default async function StockPage() {
           Subí un archivo con lo que te llegó (de un proveedor, por ejemplo) y acá vas a ver cuánto tenés de
           cada producto, cuánto vendiste y cuánto ganaste.
         </p>
-        <Link href="/dashboard/stock/upload" className={`${primaryButtonClass} mt-6 w-auto px-6`}>
-          Subir stock recibido
-        </Link>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <Link href="/dashboard/stock/upload" className={`${primaryButtonClass} w-auto px-6`}>
+            Subir stock recibido
+          </Link>
+          <Link href="/dashboard/stock/cargar" className={`${secondaryButtonClass} w-auto px-6`}>
+            📷 Cargar producto
+          </Link>
+        </div>
       </div>
     );
   }
@@ -34,11 +39,16 @@ export default async function StockPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-3xl text-ink">Inventario</h1>
-        <Link href="/dashboard/stock/upload" className={`${primaryButtonClass} w-auto px-5`}>
-          Subir stock recibido
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href="/dashboard/stock/cargar" className={`${secondaryButtonClass} w-auto px-5`}>
+            📷 Cargar producto
+          </Link>
+          <Link href="/dashboard/stock/upload" className={`${primaryButtonClass} w-auto px-5`}>
+            Subir stock recibido
+          </Link>
+        </div>
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">

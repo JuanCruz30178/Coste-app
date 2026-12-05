@@ -20,7 +20,7 @@ function serialize(product: {
 
 export async function GET(request: NextRequest) {
   const session = await getSession();
-  if (!session || session.role !== "owner") {
+  if (!session) {
     return NextResponse.json({ ok: false, error: "No autenticado." }, { status: 401 });
   }
 

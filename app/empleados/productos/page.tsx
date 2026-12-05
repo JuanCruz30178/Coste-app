@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { formatCurrency } from "@/lib/format";
+import { secondaryButtonClass } from "@/lib/ui";
 
 export default async function ProductosEmpleadoPage() {
   const session = await requireSession();
@@ -12,7 +14,12 @@ export default async function ProductosEmpleadoPage() {
 
   return (
     <div>
-      <h1 className="font-display text-3xl text-ink">Productos</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-3xl text-ink">Productos</h1>
+        <Link href="/empleados/productos/cargar" className={`${secondaryButtonClass} w-auto px-5`}>
+          📷 Cargar producto
+        </Link>
+      </div>
       <p className="mt-1 text-sm text-ink-3">Stock actual de cada producto.</p>
 
       {products.length === 0 ? (

@@ -68,6 +68,74 @@ export async function findProductByBarcode(userId: string, barcode: string) {
   return prisma.product.findFirst({ where: { userId, barcode } });
 }
 
+export type ScanProductResult = { ok: true; productId: string; productName: string } | { ok: false; error: string };
+
+/**
+ * Loads a product scanned by its barcode: adds stock to it if it already exists
+ * (matched by barcode, or by name as a fallback so we don't create a duplicate),
+ * or creates it from scratch with the given name.
+ */
+export async function createOrRestockProduct(
+  userId: string,
+  input: { barcode: string; name?: string; quantity: number; unitCost: number; unitPrice: number },
+): Promise<ScanProductResult> {
+  const barcode = input.barcode.trim();
+  if (!barcode) return { ok: false, error: "Falta el código de barras." };
+  if (!Number.isFinite(input.quantity) || input.quantity <= 0) {
+    return { ok: false, error: "La cantidad debe ser mayor a cero." };
+  }
+  if (!Number.isFinite(input.unitCost) || !Number.isFinite(input.unitPrice) || input.unitCost < 0 || input.unitPrice < 0) {
+    return { ok: false, error: "El costo y el precio no pueden ser negativos." };
+  }
+
+  const existing = await prisma.product.findFirst({ where: { userId, barcode } });
+  if (existing) {
+    await prisma.product.update({
+      where: { id: existing.id },
+      data: {
+        currentStock: { increment: input.quantity },
+        totalReceived: { increment: input.quantity },
+        lastUnitCost: input.unitCost,
+        lastUnitPrice: input.unitPrice,
+      },
+    });
+    return { ok: true, productId: existing.id, productName: existing.name };
+  }
+
+  const name = input.name?.trim();
+  if (!name) return { ok: false, error: "Ese código no está registrado todavía — ingresá el nombre del producto." };
+
+  const normalizedName = normalizeName(name);
+  const nameConflict = await prisma.product.findFirst({ where: { userId, normalizedName } });
+  if (nameConflict) {
+    await prisma.product.update({
+      where: { id: nameConflict.id },
+      data: {
+        barcode,
+        currentStock: { increment: input.quantity },
+        totalReceived: { increment: input.quantity },
+        lastUnitCost: input.unitCost,
+        lastUnitPrice: input.unitPrice,
+      },
+    });
+    return { ok: true, productId: nameConflict.id, productName: nameConflict.name };
+  }
+
+  const created = await prisma.product.create({
+    data: {
+      userId,
+      name,
+      normalizedName,
+      barcode,
+      currentStock: input.quantity,
+      totalReceived: input.quantity,
+      lastUnitCost: input.unitCost,
+      lastUnitPrice: input.unitPrice,
+    },
+  });
+  return { ok: true, productId: created.id, productName: created.name };
+}
+
 export async function searchProducts(userId: string, query: string, limit = 8) {
   const normalized = normalizeName(query);
   if (!normalized) return [];
