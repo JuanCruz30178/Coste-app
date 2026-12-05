@@ -1,8 +1,10 @@
 "use server";
 
+import crypto from "node:crypto";
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { prisma } from "@/lib/db";
 import {
   hashPassword,
@@ -12,8 +14,20 @@ import {
   requireOwnerSession,
   getSession,
 } from "@/lib/auth";
+import { sendPasswordResetEmail } from "@/lib/email";
 
 export type AuthState = { error?: string } | null;
+
+export type PasswordResetState = { error?: string; success?: string } | null;
+
+const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
+
+async function getBaseUrl() {
+  const h = await headers();
+  const host = h.get("host") ?? "localhost:3000";
+  const protocol = host.startsWith("localhost") ? "http" : "https";
+  return `${protocol}://${host}`;
+}
 
 const signupSchema = z.object({
   name: z.string().trim().min(2, "Ingresá tu nombre."),
@@ -129,4 +143,93 @@ export async function deleteEmployeeAction(employeeId: string) {
   const owner = await requireOwnerSession();
   await prisma.user.deleteMany({ where: { id: employeeId, ownerId: owner.userId, role: "employee" } });
   revalidatePath("/dashboard/empleados");
+}
+
+export async function resetEmployeePasswordAction(
+  _prevState: PasswordResetState,
+  formData: FormData,
+): Promise<PasswordResetState> {
+  const owner = await requireOwnerSession();
+  const employeeId = String(formData.get("employeeId") ?? "");
+  const password = String(formData.get("password") ?? "");
+
+  if (password.length < 8) return { error: "La contraseña debe tener al menos 8 caracteres." };
+
+  const employee = await prisma.user.findFirst({ where: { id: employeeId, ownerId: owner.userId, role: "employee" } });
+  if (!employee) return { error: "Empleado no encontrado." };
+
+  const passwordHash = await hashPassword(password);
+  await prisma.user.update({ where: { id: employee.id }, data: { passwordHash } });
+
+  revalidatePath("/dashboard/empleados");
+  return { success: `Contraseña de ${employee.name} actualizada.` };
+}
+
+const requestResetSchema = z.object({
+  email: z.string().trim().email("Ingresá un email válido."),
+});
+
+export async function requestPasswordResetAction(
+  _prevState: PasswordResetState,
+  formData: FormData,
+): Promise<PasswordResetState> {
+  const parsed = requestResetSchema.safeParse({ email: formData.get("email") });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
+  }
+
+  const email = parsed.data.email.toLowerCase();
+  const user = await prisma.user.findUnique({ where: { email } });
+
+  if (user) {
+    const token = crypto.randomBytes(32).toString("hex");
+    const resetTokenExpiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS);
+    await prisma.user.update({ where: { id: user.id }, data: { resetToken: token, resetTokenExpiresAt } });
+
+    const baseUrl = await getBaseUrl();
+    await sendPasswordResetEmail(user.email, `${baseUrl}/login/restablecer/${token}`);
+  }
+
+  // Same message whether or not the email exists, so we don't reveal which emails are registered.
+  return { success: "Si ese email existe, te mandamos un link para restablecer tu contraseña." };
+}
+
+const resetPasswordSchema = z
+  .object({
+    token: z.string().min(1),
+    password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres."),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Las contraseñas no coinciden.",
+    path: ["confirmPassword"],
+  });
+
+export async function resetPasswordAction(
+  _prevState: PasswordResetState,
+  formData: FormData,
+): Promise<PasswordResetState> {
+  const parsed = resetPasswordSchema.safeParse({
+    token: formData.get("token"),
+    password: formData.get("password"),
+    confirmPassword: formData.get("confirmPassword"),
+  });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
+  }
+
+  const user = await prisma.user.findFirst({
+    where: { resetToken: parsed.data.token, resetTokenExpiresAt: { gt: new Date() } },
+  });
+  if (!user) {
+    return { error: "El link venció o no es válido. Pedí uno nuevo." };
+  }
+
+  const passwordHash = await hashPassword(parsed.data.password);
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { passwordHash, resetToken: null, resetTokenExpiresAt: null },
+  });
+
+  redirect("/login?reset=ok");
 }

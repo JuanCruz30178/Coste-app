@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { loginAction, type AuthState } from "@/app/actions/auth";
 import { inputClass, labelClass, primaryButtonClass } from "@/lib/ui";
@@ -17,9 +18,16 @@ export function LoginForm({ expectedRole }: { expectedRole?: "owner" | "employee
         <input id="email" name="email" type="email" required autoComplete="email" className={inputClass} />
       </div>
       <div>
-        <label htmlFor="password" className={labelClass}>
-          Contraseña
-        </label>
+        <div className="flex items-center justify-between">
+          <label htmlFor="password" className={labelClass}>
+            Contraseña
+          </label>
+          {expectedRole === "owner" && (
+            <Link href="/login/olvide-password" className="mb-1.5 text-xs font-medium text-brand hover:underline">
+              ¿Olvidaste tu contraseña?
+            </Link>
+          )}
+        </div>
         <input
           id="password"
           name="password"

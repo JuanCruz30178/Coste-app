@@ -2,6 +2,7 @@ import { requireOwnerSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { EmployeeForm } from "@/components/EmployeeForm";
+import { ResetEmployeePasswordButton } from "@/components/ResetEmployeePasswordButton";
 import { deleteEmployeeAction } from "@/app/actions/auth";
 
 export default async function EmployeesPage() {
@@ -36,6 +37,7 @@ export default async function EmployeesPage() {
                 <th className="px-5 py-3 font-medium">Email</th>
                 <th className="px-5 py-3 font-medium">Desde</th>
                 <th className="px-5 py-3"></th>
+                <th className="px-5 py-3"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line-soft">
@@ -44,6 +46,9 @@ export default async function EmployeesPage() {
                   <td className="px-5 py-3 text-ink">{e.name}</td>
                   <td className="px-5 py-3 text-ink-2">{e.email}</td>
                   <td className="px-5 py-3 text-ink-3 tabular-nums">{formatDate(e.createdAt)}</td>
+                  <td className="px-5 py-3">
+                    <ResetEmployeePasswordButton employeeId={e.id} />
+                  </td>
                   <td className="px-5 py-3 text-right">
                     <form
                       action={async () => {

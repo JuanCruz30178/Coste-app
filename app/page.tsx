@@ -95,7 +95,7 @@ export default function Home() {
               href="/login/empleado"
               className={`inline-flex shrink-0 whitespace-nowrap ${secondaryButtonClass} text-sm sm:text-base`}
             >
-              Soy empleado
+              Soy Empleado
             </Link>
             <Link
               href="/signup"
