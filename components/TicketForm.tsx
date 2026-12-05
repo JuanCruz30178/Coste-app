@@ -1,93 +1,126 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { createTicketAction, type TicketFormState } from "@/app/actions/tickets";
 import { formatCurrency } from "@/lib/format";
 import { inputClass, primaryButtonClass } from "@/lib/ui";
 
-type Row = { id: number; description: string; quantity: string; unitPrice: string; note: string };
+type Line = { id: number; description: string; unitPrice: string; note: string };
 
 let nextId = 1;
-function emptyRow(): Row {
-  return { id: nextId++, description: "", quantity: "1", unitPrice: "", note: "" };
-}
 
 export function TicketForm() {
   const [state, action, pending] = useActionState<TicketFormState, FormData>(createTicketAction, null);
-  const [rows, setRows] = useState<Row[]>([emptyRow(), emptyRow()]);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [description, setDescription] = useState("");
+  const [unitPrice, setUnitPrice] = useState("");
+  const [note, setNote] = useState("");
+  const descRef = useRef<HTMLInputElement>(null);
+  const wasPending = useRef(false);
 
-  function updateRow(id: number, changes: Partial<Row>) {
-    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...changes } : r)));
+  useEffect(() => {
+    if (wasPending.current && !pending && state?.error) {
+      // keep the committed lines so the user doesn't lose them on a validation error
+    }
+    wasPending.current = pending;
+  }, [pending, state]);
+
+  function addLine() {
+    const desc = description.trim();
+    if (!desc || !unitPrice.trim()) return;
+    setLines((prev) => [...prev, { id: nextId++, description: desc, unitPrice, note: note.trim() }]);
+    setDescription("");
+    setUnitPrice("");
+    setNote("");
+    descRef.current?.focus();
   }
 
-  function addRow() {
-    setRows((prev) => [...prev, emptyRow()]);
+  function removeLine(id: number) {
+    setLines((prev) => prev.filter((l) => l.id !== id));
   }
 
-  function removeRow(id: number) {
-    setRows((prev) => (prev.length > 1 ? prev.filter((r) => r.id !== id) : prev));
+  function handleKeyDown(e: React.KeyboardEvent) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      addLine();
+    }
   }
 
-  const total = rows.reduce((sum, r) => sum + (Number(r.quantity) || 0) * (Number(r.unitPrice) || 0), 0);
+  const total = lines.reduce((sum, l) => sum + (Number(l.unitPrice) || 0), 0);
 
   return (
     <form action={action} className="space-y-5">
-      <div className="space-y-4">
-        {rows.map((row) => (
-          <div key={row.id} className="rounded-xl border border-line-soft p-3">
-            <div className="grid grid-cols-[1fr_5rem_7rem_auto] items-center gap-2">
-              <input
-                name="description"
-                type="text"
-                placeholder="Producto"
-                value={row.description}
-                onChange={(e) => updateRow(row.id, { description: e.target.value })}
-                className={inputClass}
-              />
-              <input
-                name="quantity"
-                type="number"
-                min="0.01"
-                step="any"
-                placeholder="Cant."
-                value={row.quantity}
-                onChange={(e) => updateRow(row.id, { quantity: e.target.value })}
-                className={`${inputClass} text-right`}
-              />
-              <input
-                name="unitPrice"
-                type="number"
-                min="0"
-                step="any"
-                placeholder="Precio"
-                value={row.unitPrice}
-                onChange={(e) => updateRow(row.id, { unitPrice: e.target.value })}
-                className={`${inputClass} text-right`}
-              />
-              <button
-                type="button"
-                onClick={() => removeRow(row.id)}
-                className="text-xs text-loss hover:underline"
-                aria-label="Quitar producto"
-              >
-                Quitar
-              </button>
-            </div>
-            <input
-              name="note"
-              type="text"
-              placeholder="Nota (opcional) — ej: le hice precio, dado como vuelto"
-              value={row.note}
-              onChange={(e) => updateRow(row.id, { note: e.target.value })}
-              className={`${inputClass} mt-2 text-sm`}
-            />
-          </div>
-        ))}
+      <div className="space-y-2 rounded-xl border border-line-soft p-3">
+        <div className="flex gap-2">
+          <input
+            ref={descRef}
+            type="text"
+            placeholder="¿Qué se lleva? Ej: 2 gaseosas 2L"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            onKeyDown={handleKeyDown}
+            className={`${inputClass} flex-[2]`}
+          />
+          <input
+            type="number"
+            min="0"
+            step="any"
+            placeholder="Precio"
+            value={unitPrice}
+            onChange={(e) => setUnitPrice(e.target.value)}
+            onKeyDown={handleKeyDown}
+            className={`${inputClass} flex-1 text-right`}
+          />
+        </div>
+        <input
+          type="text"
+          placeholder="Nota (opcional) — ej: le hice precio, dado como vuelto"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          onKeyDown={handleKeyDown}
+          className={`${inputClass} text-sm`}
+        />
+        <button
+          type="button"
+          onClick={addLine}
+          disabled={!description.trim() || !unitPrice.trim()}
+          className={`${primaryButtonClass} w-auto px-5 disabled:opacity-40`}
+        >
+          + Agregar a la orden
+        </button>
       </div>
 
-      <button type="button" onClick={addRow} className="text-sm font-medium text-brand hover:text-brand-2">
-        + Agregar producto
-      </button>
+      {lines.length > 0 && (
+        <div className="divide-y divide-line-soft rounded-xl border border-line-soft">
+          {lines.map((l) => (
+            <div key={l.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
+              <div className="min-w-0">
+                <p className="truncate text-sm text-ink">{l.description}</p>
+                {l.note && <p className="truncate text-xs text-ink-3">{l.note}</p>}
+              </div>
+              <div className="flex shrink-0 items-center gap-3">
+                <span className="text-sm tabular-nums text-ink-2">{formatCurrency(Number(l.unitPrice) || 0)}</span>
+                <button type="button" onClick={() => removeLine(l.id)} className="text-xs text-loss hover:underline">
+                  Quitar
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {lines.map((l) => (
+        <input type="hidden" key={`d-${l.id}`} name="description" value={l.description} />
+      ))}
+      {lines.map((l) => (
+        <input type="hidden" key={`q-${l.id}`} name="quantity" value="1" />
+      ))}
+      {lines.map((l) => (
+        <input type="hidden" key={`p-${l.id}`} name="unitPrice" value={l.unitPrice} />
+      ))}
+      {lines.map((l) => (
+        <input type="hidden" key={`n-${l.id}`} name="note" value={l.note} />
+      ))}
 
       <div className="flex items-center justify-between border-t border-line pt-4">
         <span className="font-display text-lg text-ink">Total</span>
@@ -96,7 +129,7 @@ export function TicketForm() {
 
       {state?.error && <p className="text-sm text-loss">{state.error}</p>}
 
-      <button type="submit" disabled={pending} className={`${primaryButtonClass} w-auto px-6`}>
+      <button type="submit" disabled={pending || lines.length === 0} className={`${primaryButtonClass} w-auto px-6`}>
         {pending ? "Guardando…" : "Guardar orden"}
       </button>
     </form>

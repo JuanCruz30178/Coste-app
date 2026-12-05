@@ -19,7 +19,7 @@ export default async function CrearOrdenPage(props: PageProps<"/empleados/crear-
     <div className="mx-auto max-w-lg">
       <h1 className="font-display text-3xl text-ink">Crear orden</h1>
       <p className="mt-2 text-sm text-ink-3">
-        Anotá lo que se lleva el cliente: producto, cantidad y precio. El total se calcula solo.
+        Anotá lo que se lleva el cliente y el precio. El total se calcula solo.
       </p>
 
       {guardado && (
