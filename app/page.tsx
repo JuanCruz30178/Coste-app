@@ -107,7 +107,7 @@ export default function Home() {
                 Empezar gratis
               </Link>
               <a href="#todo-en-un-lugar" className="text-sm font-medium text-ink-2 hover:text-ink">
-                Ver todo lo que hace →
+                Cómo funciona →
               </a>
             </div>
 
