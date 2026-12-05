@@ -98,7 +98,7 @@ export default function Home() {
               Controlá cuánto ganás, lista por lista.
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-lg text-ink-2">
-              Dejá el talonario y las planillas a mano: Anotá tus ventas, subí tus listas de precios y CosteApp
+              Dejá el talonario de papel y las planillas armadas a mano: Anotá tus ventas, subí tus listas de precios y CosteApp
               calcula tu costo, tu ganancia y tu margen automáticamente. Además, llevás tu caja, tus empleados
               y tus sucursales, todo en un mismo lugar.
             </p>
