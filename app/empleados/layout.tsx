@@ -4,6 +4,7 @@ import { DashboardSidebar, type SidebarNavItem } from "@/components/DashboardSid
 const NAV_ITEMS: SidebarNavItem[] = [
   { href: "/empleados/crear-orden", label: "Crear orden", tint: "brand" },
   { href: "/empleados/productos", label: "Productos", tint: "violet" },
+  { href: "/empleados/productos/cargar", label: "Escanear producto", tint: "violet" },
   { href: "/empleados/pedidos", label: "Pedidos", tint: "gold" },
 ];
 

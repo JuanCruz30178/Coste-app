@@ -6,6 +6,7 @@ const NAV_ITEMS: SidebarNavItem[] = [
   { href: "/dashboard/tickets", label: "Órdenes", tint: "violet" },
   { href: "/dashboard/pedidos", label: "Pedidos", tint: "gold" },
   { href: "/dashboard/stock", label: "Inventario", tint: "brand" },
+  { href: "/dashboard/stock/cargar", label: "Escanear producto", tint: "brand" },
   { href: "/dashboard/clients", label: "Clientes", tint: "violet" },
   { href: "/dashboard/caja", label: "Caja", tint: "gold" },
   { href: "/dashboard/estadisticas", label: "Estadísticas", tint: "brand" },
