@@ -98,9 +98,9 @@ export default function Home() {
               Controlá cuánto ganás, lista por lista.
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-lg text-ink-2">
-              CosteApp lee tus listas de precios y calcula tu costo, tu ganancia y tu margen automáticamente,
-              para que dejes de armar planillas a mano, vendas lo que vendas. Además, controlás tus productos,
-              tus ventas del día y el resultado final al cerrar la caja, todo en un mismo lugar.
+              Dejá el talonario y las planillas a mano: anotá tus ventas, subí tus listas de precios y CosteApp
+              calcula tu costo, tu ganancia y tu margen automáticamente. Además, llevás tu caja, tus empleados
+              y tus sucursales, todo en un mismo lugar.
             </p>
             <div className="mt-8 flex items-center justify-center gap-4">
               <Link href="/signup" className={`${primaryButtonClass} w-auto px-6`}>
