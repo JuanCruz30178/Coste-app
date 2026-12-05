@@ -35,7 +35,7 @@ export default async function DashboardPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-3xl text-ink">Mis listas</h1>
         <Link href="/dashboard/upload" className={`${primaryButtonClass} w-auto px-5`}>
           Subir lista

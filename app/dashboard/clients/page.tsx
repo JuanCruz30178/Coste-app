@@ -15,7 +15,7 @@ export default async function ClientsPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-3xl text-ink">Proveedores</h1>
         <Link href="/dashboard/clients/new" className={`${primaryButtonClass} w-auto px-5`}>
           Nuevo proveedor

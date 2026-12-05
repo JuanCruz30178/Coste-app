@@ -19,7 +19,7 @@ export default async function TicketDetailPage(props: PageProps<"/dashboard/tick
       <Link href="/dashboard/tickets" className="text-sm text-ink-3 hover:text-ink">
         ← Órdenes
       </Link>
-      <div className="mt-3 flex items-center justify-between">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <h1 className="font-display text-2xl text-ink">Orden #{ticket.number}</h1>
         <span className="text-sm text-ink-3">{formatDate(ticket.createdAt)}</span>
       </div>

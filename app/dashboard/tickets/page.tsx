@@ -22,7 +22,7 @@ export default async function TicketsPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-3xl text-ink">Órdenes</h1>
         <Link href="/dashboard/tickets/new" className={`${primaryButtonClass} w-auto px-5`}>
           Nueva orden

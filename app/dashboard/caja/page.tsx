@@ -54,7 +54,7 @@ export default async function CajaPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-3xl text-ink">Caja</h1>
         <span className="text-sm text-ink-3">Abierta desde {formatDate(openSession.openedAt)}</span>
       </div>
